@@ -110,6 +110,7 @@ def check_required_files():
         "docs/safety.md",
         "docs/faq.md",
         "docs/roadmap.md",
+        "docs/context-profile.md",
         "adapters/install.py",
         "adapters/antigravity/plugin.json",
         "adapters/antigravity/README.md",
@@ -210,6 +211,38 @@ def check_secret_leak():
         return False, "\n".join(leaks)
     return True, "No exposed secret credentials detected in repository"
 
+def check_ssot_consistency():
+    errors = []
+    
+    # 1. Check SKILL.md references all 14 reference files in references/
+    skill_content = (ROOT_DIR / "SKILL.md").read_text(encoding="utf-8")
+    ref_files = list((ROOT_DIR / "references").glob("*.md"))
+    for ref_file in ref_files:
+        ref_rel = f"references/{ref_file.name}"
+        if ref_rel not in skill_content:
+            errors.append(f"SKILL.md does not reference canonical reference file: '{ref_rel}'")
+            
+    # 2. Check docs/compatibility.md defines the 3 tiers
+    compat_content = (ROOT_DIR / "docs/compatibility.md").read_text(encoding="utf-8")
+    for tier in ["Tier 1: Runtime-Verified", "Tier 2: Adapter-Verified", "Tier 3: Documented / Experimental"]:
+        if tier not in compat_content:
+            errors.append(f"docs/compatibility.md missing tier definition: '{tier}'")
+            
+    # 3. Check README.md links to SKILL.md, docs/compatibility.md, and docs/context-profile.md
+    readme_content = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+    for required_link in ["SKILL.md", "docs/compatibility.md", "docs/context-profile.md", "tests/evaluation/README.md"]:
+        if required_link not in readme_content:
+            errors.append(f"README.md missing canonical link: '{required_link}'")
+            
+    # 4. Check PRD.md contains SSOT Notice
+    prd_content = (ROOT_DIR / "PRD.md").read_text(encoding="utf-8")
+    if "Single Source of Truth (SSOT) Architecture Notice" not in prd_content:
+        errors.append("PRD.md missing Single Source of Truth (SSOT) Architecture Notice banner")
+        
+    if errors:
+        return False, "\n".join(errors)
+    return True, f"SSOT hierarchy verified across SKILL.md, README.md, PRD.md, and {len(ref_files)} reference files"
+
 def main():
     print("=" * 60)
     print("DevPilot Repository Static Validation Suite")
@@ -218,6 +251,7 @@ def main():
     checks = [
         ("Core Repository Files", check_required_files),
         ("SKILL.md Frontmatter", check_skill_frontmatter),
+        ("Single-Source-of-Truth (SSOT) Consistency", check_ssot_consistency),
         ("Markdown Cross-Reference Links", check_markdown_links),
         ("Secret Leak Scanner", check_secret_leak),
     ]

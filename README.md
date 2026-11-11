@@ -6,13 +6,30 @@ DevPilot transforms your AI coding agent into a disciplined, context-aware repos
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-v1.0.0-green.svg)](CHANGELOG.md)
-[![Agent Compatibility](https://img.shields.io/badge/Agents-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-orange.svg)](docs/compatibility.md)
-[![Benchmark Status](https://img.shields.io/badge/Live%20Benchmarks-NOT%20RUN-lightgrey.svg)](tests/evaluation/README.md)
+[![Agent Adapters](https://img.shields.io/badge/Adapters-5%20Built%20(Tier%202)-blue.svg)](docs/compatibility.md)
+[![Runtime Verification](https://img.shields.io/badge/Runtime%20Verification-Pilot%20Phase-orange.svg)](docs/compatibility.md)
+[![Live Benchmarks](https://img.shields.io/badge/Live%20Benchmarks-NOT%20RUN-lightgrey.svg)](tests/evaluation/README.md)
 
 ---
 
 > [!IMPORTANT]
-> **Evaluation & Benchmark Status: Live benchmarks NOT RUN.** DevPilot includes a local evaluation system under `tests/evaluation/`. Automated scenario tests (`tests/evaluate.py`) perform static checks on internal fixtures. All empirical benchmarks against live external AI coding agents remain strictly marked **NOT RUN** pending authorized live execution and human assessment.
+> **Single Source of Truth (SSOT) Architecture & Compatibility Status:**
+> - **Instruction SSOT:** [`SKILL.md`](SKILL.md) is the canonical Level 1 runtime specification for AI agents. Extended domain methodologies reside in [`references/`](references/). This README is an onboarding and architectural portal; it links to rather than duplicates runtime rule specifications.
+> - **3-Tier Compatibility:** All 5 supported agents (Antigravity, Claude Code, Gemini CLI, Cursor, Windsurf) are currently **Tier 2 (Adapter-Verified)**—their file generation, syntax, and directory layout are verified by automated tests. None are marked **Tier 1 (Runtime-Verified)** until empirical multi-turn benchmarks are recorded in `tests/evaluation/results/`.
+> - **Benchmark Status:** Static fixture evaluations (`tests/evaluate.py`) pass 100%, but live agent benchmarks remain **NOT RUN** pending authorized external execution.
+
+## Documentation Architecture & Single Source of Truth (SSOT)
+
+To prevent instruction drift and ensure reproducible AI behavior, DevPilot strictly organizes its documentation into a 4-tier hierarchy:
+
+| Level | Document | Audience | Role & Authority |
+| :--- | :--- | :--- | :--- |
+| **Level 1** | [`SKILL.md`](SKILL.md) | AI Agents | **Canonical Runtime Specification.** Contains the complete progressive disclosure index, discovery heuristics, review guidelines, debugging protocols, and safety gates. |
+| **Level 2** | [`references/*.md`](references/) | AI Agents (on-demand) | **Canonical Domain Runbooks.** Specialized deep-dive guides (e.g. `root-cause-analysis.md`, `cross-file-reasoning.md`) loaded dynamically only when the active task requires them. |
+| **Level 3** | [`README.md`](README.md) & [`docs/*.md`](docs/) | Developers & Evaluators | **Product & Operational Portal.** Onboarding, [compatibility matrix](docs/compatibility.md), [context & token budget](docs/context-profile.md), safety constraints, roadmap, and [test harness documentation](tests/evaluation/README.md). Links to Level 1 & 2 without duplicating rule text. |
+| **Level 4** | [`PRD.md`](PRD.md) | System Architects | **Historical Design Baseline.** Foundational product requirements and initial engineering design specification. |
+
+---
 
 ## Why DevPilot?
 
@@ -220,7 +237,8 @@ DevPilot/
 │   └── onboarding-guide.md          # Sample developer onboarding runbook
 ├── docs/                            # Guides & Specifications
 │   ├── installation.md              # Multi-agent setup instructions
-│   ├── compatibility.md             # Verified & documented agent matrix
+│   ├── compatibility.md             # 3-Tier agent compatibility matrix
+│   ├── context-profile.md           # Token budget & progressive disclosure guide
 │   ├── safety.md                    # Permission model & injection defense
 │   ├── faq.md                       # Frequently asked questions
 │   └── roadmap.md                   # Community roadmap & future milestones

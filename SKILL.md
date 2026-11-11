@@ -167,6 +167,12 @@ DevPilot organizes detailed instructions into modular reference documents. When 
 > [!NOTE] Reference File Resolution & Portability
 > All supporting reference runbooks (`references/*.md`), output examples (`examples/*.md`), and documentation (`docs/*.md`) reside within the installed DevPilot skill directory, adjacent to this `SKILL.md` file. When DevPilot is installed into an AI coding agent environment, inspect these files relative to this skill's installation directory.
 
+### Progressive Disclosure & Token Budgeting Strategy
+To prevent context saturation and preserve LLM attention fidelity, host agents must enforce **progressive disclosure**:
+- **Level 1 (Default):** At task start, load only this `SKILL.md` file (~3,800 tokens). It provides full routing, the 10-step lifecycle, safety constraints, finding schemas, and severity standards.
+- **Level 2 (On-Demand):** Consult exactly **one** specialized reference file from `references/` that directly corresponds to the active user task (e.g., read `references/root-cause-analysis.md` during debugging, or `references/security-review.md` during security auditing).
+- **Prohibited Monolithic Loading:** **Never inject all reference files simultaneously.** Loading all reference runbooks at once consumes ~22,000+ tokens and dilutes model attention across irrelevant domains. For detailed token budgets across context windows, see [`docs/context-profile.md`](docs/context-profile.md).
+
 ### Concrete Output Examples
 Refer to realistic example reports in `examples/`:
 - [`examples/architecture-report.md`](examples/architecture-report.md)

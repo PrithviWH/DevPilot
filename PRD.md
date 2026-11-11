@@ -8,6 +8,10 @@
 **Primary deliverable:** A portable `SKILL.md` and supporting reference
 documentation
 
+> [!NOTE]
+> **Single Source of Truth (SSOT) Architecture Notice:**
+> This document (`PRD.md`) records the foundational product requirements, functional architecture, and design rationale for the DevPilot project. For live agent execution, [`SKILL.md`](SKILL.md) serves as the canonical runtime specification (Level 1), and files in [`references/`](references/) serve as the canonical domain runbooks (Level 2). When behavioral instructions or heuristics are refined during development or evaluation, `SKILL.md` and `references/` govern runtime behavior.
+
 ------------------------------------------------------------------------
 
 ## 1. Executive Summary

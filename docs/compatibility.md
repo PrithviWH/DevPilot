@@ -4,29 +4,41 @@ This document tracks verified, documented, experimental, and unsupported host AI
 
 ---
 
-## 1. Compatibility Status Definitions
+## 1. Compatibility Status Definitions (3-Tier Framework)
 
-- **Verified:** Installation and representative workflows (discovery, code review, debugging, security review) have been actively tested and confirmed with reproducible execution transcripts in the actual live agent runtime.
-- **Documented, Unverified:** Installation instructions and adapter schemas are based on the host vendor's official extension documentation and verified through automated adapter tests, but live agent end-to-end runtime evaluation has not yet been logged.
-- **Experimental:** Partial or early support; workflows operate with known tool, prompt, or context constraints.
-- **Unsupported:** No reliable integration exists or host lacks tool capabilities required for local repository inspection.
+DevPilot strictly separates **installer/syntactic compatibility** from **empirical AI behavioral effectiveness**. We classify agent integrations into three distinct tiers:
+
+- **Tier 1: Runtime-Verified (Empirical Proof)**
+  - *Definition:* Full paired empirical benchmarks executed against live LLM runtimes, scored across factual accuracy, root-cause precision, evidence quality, and safety compliance, with complete multi-turn execution transcripts published under `tests/evaluation/results/`.
+  - *Current Status:* **0 agents** (Live benchmark pilot phase active; currently conducting initial runs with Gemini CLI).
+
+- **Tier 2: Adapter-Verified (Syntactic & Structural Proof)**
+  - *Definition:* Installation logic, directory hierarchies, rule markers, configuration schemas, and adapter syntax verified by automated unit and integration tests (`tests/test_adapters.py`, `tests/test_installer.py`). The files install cleanly, but live model behavioral gains have not yet been empirically recorded.
+  - *Current Status:* **5 agents** (Google Antigravity, Claude Code, Gemini CLI, Cursor IDE, Windsurf IDE).
+
+- **Tier 3: Documented / Experimental**
+  - *Definition:* Integration instructions provided based on official vendor documentation, but requires manual project setup or operates under tool/context limitations.
+  - *Current Status:* **1 agent** (GitHub Copilot Workspace).
+
+- **Unsupported:**
+  - *Definition:* No reliable integration exists or the host lacks filesystem inspection and CLI tool execution capabilities (e.g., standard ChatGPT Web).
 
 > [!IMPORTANT]
-> In accordance with DevPilot's core principle of **Evidence Before Opinion**, no integration is marked as **Verified** solely on the basis of static file presence or automated installer tests. Until live multi-turn agent execution transcripts are recorded in the test suite, integrations are designated as **Documented, Unverified**.
+> In accordance with DevPilot's core principle of **Evidence Before Opinion**, no integration is marked as **Tier 1 (Runtime-Verified)** solely on the basis of static file presence or automated installer tests. Until live multi-turn agent execution transcripts are recorded and scored in `tests/evaluation/results/`, all operational adapters remain strictly **Tier 2 (Adapter-Verified)**.
 
 ---
 
 ## 2. Summary Compatibility Matrix
 
-| AI Coding Agent              | Status                       | Integration Mechanism                                            | Skill Discovery Behavior                                               | Reference Support                                 | Known Limitations                                                            |
-| :--------------------------- | :--------------------------- | :--------------------------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------- |
-| **Google Antigravity**       | **Documented, Unverified**   | Standalone Skill (`SKILL.md`) / Plugin Bundle (`plugin.json`)    | Automatic discovery in `~/.gemini/config/skills/` or `.agents/skills/` | Full progressive disclosure via relative links    | Requires Antigravity v1.0+; full runtime benchmark evaluation pending.       |
-| **Claude Code**              | **Documented, Unverified**   | Agent Skill Directory (`SKILL.md`) & `CLAUDE.md`                 | Indexes `.claude/skills/` or `~/.claude/skills/`                       | Full relative file resolution                     | Relies on Claude Code skill loader; reference files loaded on demand.        |
-| **Gemini CLI**               | **Documented, Unverified**   | Standalone Skill Directory & `GEMINI.md`                         | Discovers skills in `~/.gemini/skills/`                                | Full relative file resolution                     | Terminal commands subject to user-approved shell execution.                  |
-| **Cursor IDE**               | **Documented, Unverified**   | Cursor Rules (`.cursor/rules/devpilot.mdc`) & `.cursorrules`     | Automatically applies matching rules to chat context                   | Embedded core workflows + `.devpilot/references/` | Full reference runbooks require local `.devpilot/` copy if outside git repo. |
-| **Windsurf IDE**             | **Documented, Unverified**   | Cascade Rules (`.windsurf/rules/devpilot.md`) & `.windsurfrules` | Applied directly to Cascade agent context                              | Embedded core workflows + `.devpilot/references/` | Full reference runbooks require local `.devpilot/` copy if outside git repo. |
-| **GitHub Copilot Workspace** | **Experimental**             | Repository `.github/copilot-instructions.md`                     | Project-scoped instructions file                                       | Instructions only; no local skill files           | Cannot run custom local skill scripts; instructions only.                    |
-| **Standard ChatGPT (Web)**   | **Unsupported**              | None                                                             | N/A                                                                    | None                                              | Web chat lacks local filesystem and git repository tool access.              |
+| AI Coding Agent              | Compatibility Tier        | Operational Status           | Integration Mechanism                                            | Skill Discovery Behavior                                               | Reference Support                                 | Known Limitations                                                            |
+| :--------------------------- | :------------------------ | :--------------------------- | :--------------------------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------- |
+| **Google Antigravity**       | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Standalone Skill (`SKILL.md`) / Plugin Bundle (`plugin.json`)    | Automatic discovery in `~/.gemini/config/skills/` or `.agents/skills/` | Full progressive disclosure via relative links    | Requires Antigravity v1.0+; live runtime paired benchmark pending.           |
+| **Claude Code**              | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Agent Skill Directory (`SKILL.md`) & `CLAUDE.md`                 | Indexes `.claude/skills/` or `~/.claude/skills/`                       | Full relative file resolution                     | Relies on Claude Code skill loader; reference files loaded on demand.        |
+| **Gemini CLI**               | **Tier 2: Adapter-Verified** | Pilot Benchmark Target       | Standalone Skill Directory & `GEMINI.md`                         | Discovers skills in `~/.gemini/skills/`                                | Full relative file resolution                     | Live execution subject to user-authorized `--authorize-external-execution`.  |
+| **Cursor IDE**               | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Cursor Rules (`.cursor/rules/devpilot.mdc`) & `.cursorrules`     | Automatically applies matching rules to chat context                   | Embedded core workflows + `.devpilot/references/` | Full reference runbooks require local `.devpilot/` copy if outside git repo. |
+| **Windsurf IDE**             | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Cascade Rules (`.windsurf/rules/devpilot.md`) & `.windsurfrules` | Applied directly to Cascade agent context                              | Embedded core workflows + `.devpilot/references/` | Full reference runbooks require local `.devpilot/` copy if outside git repo. |
+| **GitHub Copilot Workspace** | **Tier 3: Experimental**     | Manual Instructions Only     | Repository `.github/copilot-instructions.md`                     | Project-scoped instructions file                                       | Instructions only; no local skill files           | Cannot run custom local skill scripts; instructions only.                    |
+| **Standard ChatGPT (Web)**   | **Unsupported**              | Unsupported                  | None                                                             | N/A                                                                    | None                                              | Web chat lacks local filesystem and git repository tool access.              |
 
 ---
 
