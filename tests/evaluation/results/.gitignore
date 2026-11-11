@@ -1,0 +1,7 @@
+# Ignore raw unredacted transcripts captured during live agent runs
+**/raw/*
+!**/raw/.gitkeep
+
+# Ignore temporary working files
+*.tmp
+*.bak

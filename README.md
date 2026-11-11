@@ -7,8 +7,12 @@ DevPilot transforms your AI coding agent into a disciplined, context-aware repos
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-v1.0.0-green.svg)](CHANGELOG.md)
 [![Agent Compatibility](https://img.shields.io/badge/Agents-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-orange.svg)](docs/compatibility.md)
+[![Benchmark Status](https://img.shields.io/badge/Live%20Benchmarks-NOT%20RUN-lightgrey.svg)](tests/evaluation/README.md)
 
 ---
+
+> [!IMPORTANT]
+> **Evaluation & Benchmark Status: Live benchmarks NOT RUN.** DevPilot includes a local evaluation system under `tests/evaluation/`. Automated scenario tests (`tests/evaluate.py`) perform static checks on internal fixtures. All empirical benchmarks against live external AI coding agents remain strictly marked **NOT RUN** pending authorized live execution and human assessment.
 
 ## Why DevPilot?
 
@@ -25,54 +29,98 @@ DevPilot enforces a disciplined, evidence-grounded approach:
 
 ---
 
-## Core Capabilities
+## Core Capabilities & Intelligence Modules
 
-| Capability | What DevPilot Does | Reference Guide |
-| :--- | :--- | :--- |
-| **Repository Discovery** | Maps tech stacks, manifests, entry points, and directory roles without dumping dependency folders into context. | [Repository Analysis](references/repository-analysis.md) |
-| **Architecture Mapping** | Generates component diagrams, request flows, service boundaries, and identifies architectural risks. | [Repository Analysis](references/repository-analysis.md) |
-| **Code Review** | Evaluates diffs, PRs, or working trees for correctness, regressions, security, and test gaps, ranked by severity. | [Code Review](references/code-review.md) |
-| **Bug Investigation** | Applies the scientific method: characterizes symptoms, traces execution paths, and ranks explicit hypotheses. | [Debugging](references/debugging.md) |
-| **Scoped Security Review** | Audits source-to-sink data flows, injection risks, auth bypasses, and secret exposure without active exploitation. | [Security Review](references/security-review.md) |
-| **Safe Refactoring** | Proposes behavior-preserving, incremental steps backed by characterization tests. | [Refactoring](references/refactoring.md) |
-| **Developer Onboarding** | Extracts prerequisites, development runbooks, configuration keys, and recommends a sensible first contribution. | [Onboarding](references/onboarding.md) |
+DevPilot organizes advanced repository intelligence across modular, progressive reference runbooks:
+
+| Capability                    | What DevPilot Does                                                                                 | Reference Guide                                                      |
+| :---------------------------- | :------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| **Repository Intelligence**   | 10-point discovery: manifests, app archetype, entry points, routers, models, auth, and jobs.       | [Repository Intelligence](references/repository-intelligence.md)     |
+| **Cross-File Reasoning**      | Traces multi-hop call graphs: API ──► Controller ──► Service ──► Repository ──► Database.          | [Cross-File Reasoning](references/cross-file-reasoning.md)           |
+| **Architecture Intelligence** | Pattern recognition, circular dependencies, excessive coupling, and 7-part report schema.          | [Architecture Intelligence](references/architecture-intelligence.md) |
+| **Advanced Code Review**      | 12 substantive defect categories: logic, nulls, race conditions, async, resource leaks, contracts. | [Advanced Code Review](references/advanced-code-review.md)           |
+| **Root-Cause Analysis**       | Scientific 9-step debugging methodology, 4-tier certainty spectrum, and backward slicing.          | [Root-Cause Analysis](references/root-cause-analysis.md)             |
+| **Context-Aware Fixes**       | Minimal surgical patch formulation, convention preservation, and downstream contract safety.       | [Context-Aware Fixes](references/context-aware-fixes.md)             |
+| **Large Repository Handling** | Monorepo workspaces, selective file loading, directory exclusion rules, and zero external infra.   | [Large Repository Handling](references/large-repository-handling.md) |
+| **Evidence & Confidence**     | Evidential grounding standards, citation grammar, and prohibition of fabricated claims.            | [Evidence & Confidence](references/evidence-and-confidence.md)       |
+| **Scoped Security Review**    | Audits source-to-sink data flows, injection risks, auth bypasses, and secret exposure.             | [Security Review](references/security-review.md)                     |
+| **Developer Onboarding**      | Extracts prerequisites, development runbooks, configuration keys, and first contribution guide.    | [Onboarding](references/onboarding.md)                               |
+
+---
+
+## Supported Output Modes
+
+DevPilot tailors its output to the task complexity:
+
+1. **Quick Answer:** Short, direct answers citing exact file paths without unnecessary chatter.
+2. **Deep Analysis:** Thorough evaluations of complex multi-service flows with dependency graphs.
+3. **Architecture Report:** Structured 7-part overview covering components, flows, risks, and recommendations.
+4. **Code Review:** Substantive findings prioritized by severity (Critical down to Informational).
+5. **Debugging Report:** Symptom, execution paths, backward-sliced evidence, hypotheses, and minimal fixes.
+6. **Security Report:** Scoped source-to-sink vulnerability reviews with complete credential redaction.
+7. **Fix Plan:** Minimal implementation plan with affected files, downstream impact, and verification tests.
 
 ---
 
 ## Quick Installation
 
 ### Automated Multi-Agent Installer (Recommended)
+
 DevPilot includes a cross-platform installer that configures your target coding agent automatically:
 
 ```bash
-# Install for Google Antigravity
+# Install for Google Antigravity (global skill)
 python adapters/install.py --agent antigravity
 
-# Install for Claude Code, Cursor, Windsurf, or all agents
+# Install for Claude Code (global skill)
+python adapters/install.py --agent claude-code
+
+# Install for Gemini CLI (global skill)
+python adapters/install.py --agent gemini-cli
+
+# Install for Cursor IDE (project .cursorrules)
+python adapters/install.py --agent cursor
+
+# Or install for modern Cursor rules in .cursor/rules/
+python adapters/install.py --agent cursor --target-dir .cursor/rules/devpilot.mdc
+
+# Install for Windsurf IDE (project .windsurfrules)
+python adapters/install.py --agent windsurf
+
+# Install across all supported agents
 python adapters/install.py --agent all
 ```
 
 ### Manual Installation
 
-#### Antigravity (Verified)
+#### Antigravity (Documented)
+
 Clone DevPilot directly into your Antigravity skills directory:
 
 ```bash
 # Global installation (PowerShell on Windows)
 $target = "$env:USERPROFILE\.gemini\config\skills\devpilot"
-git clone https://github.com/example/DevPilot.git $target
+git clone https://github.com/PrithviWH/DevPilot.git $target
 
 # Global installation (macOS / Linux)
-git clone https://github.com/example/DevPilot.git ~/.gemini/config/skills/devpilot
+git clone https://github.com/PrithviWH/DevPilot.git ~/.gemini/config/skills/devpilot
 ```
 
 #### Claude Code (Documented)
+
 ```bash
-mkdir -p .claude/skills
-git clone https://github.com/example/DevPilot.git .claude/skills/devpilot
+mkdir -p ~/.claude/skills/devpilot
+git clone https://github.com/PrithviWH/DevPilot.git ~/.claude/skills/devpilot
 ```
 
-See [docs/installation.md](docs/installation.md) for Cursor, Windsurf, Gemini CLI, and custom agent installation guides.
+#### Gemini CLI (Documented)
+
+```bash
+mkdir -p ~/.gemini/skills/devpilot
+git clone https://github.com/PrithviWH/DevPilot.git ~/.gemini/skills/devpilot
+```
+
+See [docs/installation.md](docs/installation.md) for Cursor, Windsurf, and custom agent installation guides.
 
 ---
 
@@ -81,27 +129,33 @@ See [docs/installation.md](docs/installation.md) for Cursor, Windsurf, Gemini CL
 Once installed in your agent workspace, ask DevPilot natural-language engineering requests:
 
 ### 1. Repository Discovery & Architecture
-> *"Analyze this repository. Explain what it does, map its core components, show the key entry points, and explain how to run and test it."*  
+
+> _"Analyze this repository. Explain what it does, map its core components, show the key entry points, and explain how to run and test it."_  
 > See example output: [examples/architecture-report.md](examples/architecture-report.md)
 
 ### 2. Focused Code Review
-> *"Review my branch changes against main for correctness, regressions, and security. Do not modify files. Rank findings by severity with file locations and impact."*  
+
+> _"Review my branch changes against main for correctness, regressions, and security. Do not modify files. Rank findings by severity with file locations and impact."_  
 > See example output: [examples/code-review-report.md](examples/code-review-report.md)
 
 ### 3. Hypothesis-Driven Debugging
-> *"The checkout endpoint intermittently creates duplicate orders. Trace the request flow, formulate candidate hypotheses, and propose the smallest safe diagnostic step."*  
+
+> _"The checkout endpoint intermittently creates duplicate orders. Trace the request flow, formulate candidate hypotheses, and propose the smallest safe diagnostic step."_  
 > See example output: [examples/debugging-report.md](examples/debugging-report.md)
 
 ### 4. Scoped Security Audit
-> *"Perform a security audit on our payment and auth endpoints. Trace untrusted inputs to database sinks and flag any credential leaks."*  
+
+> _"Perform a security audit on our payment and auth endpoints. Trace untrusted inputs to database sinks and flag any credential leaks."_  
 > See example output: [examples/security-audit-report.md](examples/security-audit-report.md)
 
 ### 5. Architectural Refactoring Proposal
-> *"Propose a plan to refactor this monolithic calculation engine without breaking existing callers or changing financial math."*  
+
+> _"Propose a plan to refactor this monolithic calculation engine without breaking existing callers or changing financial math."_  
 > See example output: [examples/refactoring-proposal.md](examples/refactoring-proposal.md)
 
 ### 6. Developer Onboarding Tour
-> *"I am new to this codebase. Generate a setup runbook, map important directories, and suggest a good first contribution."*  
+
+> _"I am new to this codebase. Generate a setup runbook, map important directories, and suggest a good first contribution."_  
 > See example output: [examples/onboarding-guide.md](examples/onboarding-guide.md)
 
 ---
@@ -137,11 +191,20 @@ DevPilot/
 ├── CHANGELOG.md                     # Release version history
 ├── adapters/                        # Multi-agent integration adapters & installer
 │   ├── install.py                   # Automated cross-platform installer CLI
-│   ├── antigravity/plugin.json      # Antigravity plugin descriptor
-│   ├── claude-code/skill.json       # Claude Code skill definition
-│   ├── cursor/.cursorrules          # Cursor rules template
-│   └── windsurf/.windsurfrules      # Windsurf rules template
-├── references/                      # Modular engineering workflows
+│   ├── antigravity/                 # Antigravity plugin manifest & skill docs
+│   ├── claude-code/                 # Claude Code skill descriptor & CLAUDE.md
+│   ├── gemini-cli/                  # Gemini CLI skill descriptor & GEMINI.md
+│   ├── cursor/                      # Cursor .cursorrules & devpilot.mdc
+│   └── windsurf/                    # Windsurf .windsurfrules & devpilot.md
+├── references/                      # Modular engineering workflows & intelligence
+│   ├── repository-intelligence.md   # 10-point discovery engine: stack, routes, models, auth
+│   ├── cross-file-reasoning.md      # 6 essential multi-hop call & data flow trace chains
+│   ├── architecture-intelligence.md # Pattern recognition, circular dependencies, coupling
+│   ├── advanced-code-review.md      # 12 substantive defect categories & contract validation
+│   ├── root-cause-analysis.md       # Scientific 9-step debugging & 4-tier certainty spectrum
+│   ├── context-aware-fixes.md       # Minimal surgical patch design & contract preservation
+│   ├── large-repository-handling.md # Monorepo workspaces, selective loading, zero external DBs
+│   ├── evidence-and-confidence.md   # Evidential grounding standards & citation grammar
 │   ├── repository-analysis.md       # Architecture & discovery methodology
 │   ├── code-review.md               # Review criteria & severity calibration
 │   ├── debugging.md                 # Hypothesis-driven debugging guide
@@ -157,35 +220,53 @@ DevPilot/
 │   └── onboarding-guide.md          # Sample developer onboarding runbook
 ├── docs/                            # Guides & Specifications
 │   ├── installation.md              # Multi-agent setup instructions
-│   ├── compatibility.md             # Verified agent matrix & requirements
+│   ├── compatibility.md             # Verified & documented agent matrix
 │   ├── safety.md                    # Permission model & injection defense
 │   ├── faq.md                       # Frequently asked questions
 │   └── roadmap.md                   # Community roadmap & future milestones
 └── tests/                           # Evaluation & validation suite
     ├── validate.py                  # Static repository & link validation script
-    ├── evaluate.py                  # Automated scenario evaluation runner
+    ├── evaluate.py                  # Deterministic scenario evaluation suite (static fixture checks)
+    ├── test_installer.py            # Installer safety & security regression suite
+    ├── test_adapters.py             # Multi-agent adapter integration suite
     ├── evaluation-cases.md          # Master test suite & quality rubrics
     ├── scenarios/                   # Detailed evaluation scenarios
-    └── fixtures/                    # Test fixtures (multi-lang, defects, clean)
+    └── fixtures/                    # Test fixtures (ecommerce-monorepo, multi-lang, defects, clean)
 ```
 
 ---
 
 ## Development & Verification
 
-Run both the static validation suite and automated scenario evaluation suite:
+> [!NOTE]
+> **Benchmark Status: Live benchmarks are NOT RUN.** The static scenario evaluations in `tests/evaluate.py` verify deterministic fixture code and intelligence heuristics only; they do not measure live agent performance. Real-world agent behavior and paired baseline comparisons are measured exclusively through the evaluation framework in `tests/evaluation/`. All live agent benchmarks remain marked **NOT RUN** until live multi-turn transcripts are authorized and recorded.
+
+Run the full testing and static validation suites:
 
 ```bash
 # 1. Validate markdown, link integrity, frontmatter schema, and secret leaks
 python tests/validate.py
 
-# 2. Run automated scenario evaluation and scoring rubric
+# 2. Run deterministic fixture checks (static checks, not agent benchmarks)
 python tests/evaluate.py
+
+# 3. Run installer safety & security regression tests
+python tests/test_installer.py
+
+# 4. Run multi-agent adapter integration tests
+python tests/test_adapters.py
+
+# 5. Validate real-world evaluation datasets without executing fixture code
+python tests/evaluation/runner.py validate
+
+# 6. Probe installed AI coding agent CLI tools and execution modes
+python tests/evaluation/runner.py probe-agents
+
+# 7. Run evaluation framework unit tests
+python tests/evaluation/test_framework.py
 ```
 
-```bash
-python tests/validate.py
-```
+For human-reviewed agent evaluations, transcript intake, scoring formulas, agent probing, and baseline comparisons, see [tests/evaluation/README.md](tests/evaluation/README.md). Automated evaluations run on local synthetic fixtures; live agent executions require explicit authorization and all live agent benchmarks remain marked **NOT RUN** until empirical multi-turn transcripts are recorded.
 
 ---
 

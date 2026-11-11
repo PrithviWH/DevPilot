@@ -7,11 +7,13 @@ This document outlines the development phases, upcoming milestones, and communit
 ## 1. Release Milestones
 
 ### Phase 0: Foundation (Completed - v1.0.0)
+
 - [x] Standard YAML frontmatter specification adhering to portable skill standards.
 - [x] 8 Core operating principles and "Safe by Default" permission matrix.
 - [x] Basic repository scaffolding and MIT licensing.
 
 ### Phase 1: MVP Core Workflows (Completed - v1.0.0)
+
 - [x] Canonical `SKILL.md` instruction specification.
 - [x] Targeted repository discovery & tech stack detection without dependency dumping.
 - [x] Whole-repository Q&A and architecture mapping.
@@ -20,6 +22,7 @@ This document outlines the development phases, upcoming milestones, and communit
 - [x] Scope discipline and read-only defaults.
 
 ### Phase 2: Quality & Portability (Completed - v1.0.0)
+
 - [x] Scoped source-to-sink security audit workflow with strict secret redaction.
 - [x] Behavior-preserving refactoring guide and characterization testing.
 - [x] Developer onboarding workflow and quickstart runbook generator.
@@ -31,7 +34,12 @@ This document outlines the development phases, upcoming milestones, and communit
 - [x] GitHub Actions multi-OS continuous integration pipeline (`.github/workflows/ci.yml`).
 
 ### Phase 3: Community Growth & Ecosystem Expansion (Current Milestone)
-- [ ] Promote **Claude Code** and **Cursor** from *Documented* to *Verified* with automated test logs.
+
+- [ ] Promote **Claude Code** and **Cursor** from _Documented_ to _Verified_ with logged multi-turn transcripts.
+- [x] Add local scenario datasets across 5 core categories (repository Q&A, code review, debugging, architecture, security).
+- [x] Add 10 dedicated evaluation rubrics and transparent scoring formulas in `tests/evaluation/rubrics/`.
+- [x] Add multi-agent diagnostic probing (`probe-agents`) and authorized headless execution drivers in `tests/evaluation/agents.py`.
+- [ ] Collect paired baseline and DevPilot-enabled runs under controlled model/tool conditions before making improvement claims.
 - [ ] Language-Specific Tracing Guides:
   - Deep-dive AST and call-path tracing patterns for Rust (`references/tracing/rust.md`).
   - Deep-dive goroutine and channel concurrency review for Go (`references/tracing/go.md`).

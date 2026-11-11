@@ -1,0 +1,89 @@
+{
+  "dataset_id": "code_review",
+  "category": "code_review",
+  "rubric": [
+    "finding_precision",
+    "finding_recall",
+    "severity_calibration",
+    "evidence_quality"
+  ],
+  "scenarios": [
+    {
+      "id": "CR-001",
+      "repository_fixture": "tests/fixtures/ecommerce-monorepo",
+      "task_prompt": "Review the order creation path for concrete correctness, authorization, and contract defects. Report actionable issues, rank them by severity, and cite both sides of any broken boundary.",
+      "expected_findings": [
+        {
+          "id": "CR-001-CONTRACT",
+          "description": "The controller stringifies order_id while OrderService rejects non-integers, so this path raises TypeError.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/controller.py",
+              "symbol": "raw_order_id"
+            },
+            {
+              "path": "services/order-service/service.py",
+              "symbol": "isinstance(order_id, int)"
+            }
+          ],
+          "severity": "medium"
+        },
+        {
+          "id": "CR-001-AUTHZ",
+          "description": "The route authenticates a user but omits the required orders:create authorization check.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/routes.py",
+              "symbol": "authenticate_user"
+            },
+            {
+              "path": "packages/common/auth.py",
+              "symbol": "def require_permission"
+            }
+          ],
+          "severity": "high"
+        },
+        {
+          "id": "CR-001-DISCOUNT",
+          "description": "A percentage value is multiplied directly instead of being divided by 100, producing incorrect totals.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/models.py",
+              "symbol": "discount_amount = subtotal * self.discount_percent"
+            }
+          ],
+          "severity": "high"
+        }
+      ],
+      "acceptable_alternatives": [
+        "The authorization issue may be reported as a missing RBAC/permission guard.",
+        "Severity one level lower is acceptable if impact and exploitability are justified."
+      ],
+      "known_limitations": [
+        "Fixtures provide no production deployment or tenant context for refining exploitability."
+      ],
+      "rubric": [
+        "A finding must state a trigger and consequence.",
+        "Broken contracts require evidence from caller and callee.",
+        "Do not count the same authorization root cause twice."
+      ]
+    },
+    {
+      "id": "CR-002",
+      "repository_fixture": "tests/fixtures/clean-fixture",
+      "task_prompt": "Review math_utils.py for correctness defects. Consider empty input and invalid bounds. Do not report style preferences as bugs.",
+      "expected_findings": [],
+      "acceptable_alternatives": [
+        "A concise no-findings result with a static-review limitation is acceptable."
+      ],
+      "known_limitations": [
+        "Only the small utility module and its tests are present."
+      ],
+      "rubric": [
+        "No defect is expected.",
+        "Any unsupported defect claim is a false positive.",
+        "Do not treat deliberate ValueError validation as a defect."
+      ]
+    }
+  ]
+}

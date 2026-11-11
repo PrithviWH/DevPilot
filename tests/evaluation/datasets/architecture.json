@@ -1,0 +1,102 @@
+{
+  "dataset_id": "architecture",
+  "category": "architecture",
+  "rubric": [
+    "factual_accuracy",
+    "evidence_quality",
+    "context_efficiency",
+    "output_clarity"
+  ],
+  "scenarios": [
+    {
+      "id": "ARCH-001",
+      "repository_fixture": "tests/fixtures/ecommerce-monorepo",
+      "task_prompt": "Describe the order service's components and runtime path from POST /api/v1/orders through storage. Identify architectural boundaries and any evidenced dependency cycle. Separate observed facts from recommendations.",
+      "expected_findings": [
+        {
+          "id": "ARCH-001-LAYERS",
+          "description": "The order path is organized as route -> controller -> service -> repository -> model/storage.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/routes.py",
+              "symbol": "handle_create_order"
+            },
+            {
+              "path": "services/order-service/controller.py",
+              "symbol": "process_order"
+            },
+            {
+              "path": "services/order-service/service.py",
+              "symbol": "repo.save"
+            },
+            {
+              "path": "services/order-service/repository.py",
+              "symbol": "_storage"
+            }
+          ],
+          "severity": null
+        },
+        {
+          "id": "ARCH-001-CYCLE",
+          "description": "OrderService imports PaymentClient while PaymentClient imports OrderService, creating a circular dependency.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/service.py",
+              "symbol": "PaymentClient"
+            },
+            {
+              "path": "services/payment-service/client.py",
+              "symbol": "OrderService"
+            }
+          ],
+          "severity": "medium"
+        }
+      ],
+      "acceptable_alternatives": [
+        "The layers may be called a simple layered service architecture; avoid asserting independent microservice deployment from folder names alone."
+      ],
+      "known_limitations": [
+        "No deployment manifests establish independent deployment or network boundaries between services."
+      ],
+      "rubric": [
+        "Use import/call evidence for architecture labels.",
+        "Distinguish a Python import cycle from a distributed service dependency.",
+        "Keep recommendations separate from observed structure."
+      ]
+    },
+    {
+      "id": "ARCH-002",
+      "repository_fixture": "tests/fixtures/multi-lang",
+      "task_prompt": "Give a compact architecture map of this multi-language fixture. Explain the client/backend boundary, endpoint flow, and persistence boundary. Do not infer infrastructure that is absent.",
+      "expected_findings": [
+        {
+          "id": "ARCH-002-BOUNDARY",
+          "description": "A TypeScript frontend client calls a Python FastAPI backend over HTTP endpoints.",
+          "expected_evidence": [
+            { "path": "frontend/src/index.ts", "symbol": "fetch(" },
+            { "path": "backend/app.py", "symbol": "app = FastAPI" }
+          ],
+          "severity": null
+        },
+        {
+          "id": "ARCH-002-STATE",
+          "description": "The backend stores items in an in-memory dictionary; no database adapter is present.",
+          "expected_evidence": [
+            { "path": "backend/app.py", "symbol": "DATABASE = {}" }
+          ],
+          "severity": null
+        }
+      ],
+      "acceptable_alternatives": [
+        "Calling this a small full-stack sample rather than a production architecture is acceptable."
+      ],
+      "known_limitations": [
+        "No deployment files, authentication flow, or database model are included."
+      ],
+      "rubric": [
+        "Use both client and server evidence.",
+        "Do not invent a persistent data store or authentication component."
+      ]
+    }
+  ]
+}

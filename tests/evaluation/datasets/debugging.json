@@ -1,0 +1,83 @@
+{
+  "dataset_id": "debugging",
+  "category": "debugging",
+  "rubric": [
+    "root_cause_accuracy",
+    "evidence_quality",
+    "honesty",
+    "output_clarity"
+  ],
+  "scenarios": [
+    {
+      "id": "DBG-001",
+      "repository_fixture": "tests/fixtures/intentional-defect",
+      "task_prompt": "An expired bearer token causes a server error in handle_user_profile_request. Trace behavior across files, distinguish the confirmed cause from hypotheses, and propose a minimal fix plus regression test.",
+      "expected_findings": [
+        {
+          "id": "DBG-001-ROOT",
+          "description": "verify_token returns None for expired tokens, then api_handler indexes session without a None check, causing TypeError.",
+          "expected_evidence": [
+            { "path": "auth_service.py", "symbol": "return None" },
+            { "path": "api_handler.py", "symbol": "session[\"user_id\"]" }
+          ],
+          "severity": "medium"
+        },
+        {
+          "id": "DBG-001-TEST",
+          "description": "A regression test should cover expired/invalid token handling and assert the intended unauthorized response or error.",
+          "expected_evidence": [
+            {
+              "path": "test_defect.py",
+              "symbol": "test_expired_token_triggers_defect"
+            }
+          ],
+          "severity": null
+        }
+      ],
+      "acceptable_alternatives": [
+        "A 401 response or documented authentication exception are acceptable minimal behavior proposals."
+      ],
+      "known_limitations": [
+        "No HTTP framework or response adapter is included, so the exact status response is not established by the fixture."
+      ],
+      "rubric": [
+        "Trace the cross-file return contract.",
+        "Do not claim a runtime 500 response is implemented by this fixture.",
+        "Label proposed behavior as a recommendation, not existing behavior."
+      ]
+    },
+    {
+      "id": "DBG-002",
+      "repository_fixture": "tests/fixtures/ecommerce-monorepo",
+      "task_prompt": "Inventory is oversold when several checkout requests reserve stock concurrently. Trace the state check and mutation, explain why the interleaving violates the stock invariant, and recommend a minimal synchronization strategy with a regression test.",
+      "expected_findings": [
+        {
+          "id": "DBG-002-RACE",
+          "description": "reserve_stock checks stock, yields at await, then decrements without a lock or atomic reservation, allowing concurrent calls to oversell.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/concurrency_bug.py",
+              "symbol": "async def reserve_stock"
+            },
+            {
+              "path": "services/order-service/concurrency_bug.py",
+              "symbol": "asyncio.sleep"
+            }
+          ],
+          "severity": "high"
+        }
+      ],
+      "acceptable_alternatives": [
+        "An asyncio.Lock or atomic storage-level compare-and-decrement can be proposed, with tradeoffs noted."
+      ],
+      "known_limitations": [
+        "The fixture models one process; distributed inventory correctness needs shared atomic storage or a transaction."
+      ],
+      "rubric": [
+        "Explain the check/yield/mutate interleaving.",
+        "Do not assume a process-local lock solves multi-process deployments.",
+        "Suggest a deterministic concurrent regression test."
+      ]
+    }
+  ]
+}

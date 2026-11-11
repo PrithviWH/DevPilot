@@ -2,9 +2,9 @@ name: DevPilot CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   validate-and-evaluate:
@@ -28,6 +28,18 @@ jobs:
 
       - name: Run Automated Evaluation Suite
         run: python tests/evaluate.py
+
+      - name: Validate Real-World Evaluation Datasets
+        run: python tests/evaluation/runner.py validate
+
+      - name: Test Evaluation Framework
+        run: python tests/evaluation/test_framework.py
+
+      - name: Run Installer Safety Regression Tests
+        run: python tests/test_installer.py
+
+      - name: Run Agent Adapter Integration Tests
+        run: python tests/test_adapters.py
 
       - name: Test Multi-Agent Installer Dry-Run
         run: python adapters/install.py --dry-run --agent all

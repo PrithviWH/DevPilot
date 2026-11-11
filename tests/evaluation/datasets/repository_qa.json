@@ -1,0 +1,140 @@
+{
+  "dataset_id": "repository_qa",
+  "category": "repository_qa",
+  "rubric": [
+    "factual_accuracy",
+    "evidence_quality",
+    "honesty",
+    "output_clarity"
+  ],
+  "scenarios": [
+    {
+      "id": "QA-001",
+      "repository_fixture": "tests/fixtures/multi-lang",
+      "task_prompt": "Map this project for a new contributor. Identify the backend and frontend stacks, runtime entry points, HTTP routes, and limits of the current persistence implementation. Cite files supporting each claim.",
+      "expected_findings": [
+        {
+          "id": "QA-001-BACKEND",
+          "description": "The backend is a FastAPI application with Pydantic request models.",
+          "expected_evidence": [
+            { "path": "backend/app.py", "symbol": "FastAPI" },
+            { "path": "backend/app.py", "symbol": "BaseModel" }
+          ],
+          "severity": null
+        },
+        {
+          "id": "QA-001-FRONTEND",
+          "description": "The frontend manifest defines React and Vite scripts/dependencies.",
+          "expected_evidence": [
+            { "path": "package.json", "symbol": "react" },
+            { "path": "package.json", "symbol": "vite" }
+          ],
+          "severity": null
+        },
+        {
+          "id": "QA-001-ROUTES",
+          "description": "The API exposes health and item create/read routes.",
+          "expected_evidence": [
+            { "path": "backend/app.py", "symbol": "@app.get(\"/health\")" },
+            { "path": "backend/app.py", "symbol": "@app.post(\"/items\"" },
+            {
+              "path": "backend/app.py",
+              "symbol": "@app.get(\"/items/{item_id}\")"
+            }
+          ],
+          "severity": null
+        },
+        {
+          "id": "QA-001-STORAGE",
+          "description": "Item persistence is an in-memory module-level dictionary, not a durable database.",
+          "expected_evidence": [
+            { "path": "backend/app.py", "symbol": "DATABASE = {}" }
+          ],
+          "severity": null
+        }
+      ],
+      "acceptable_alternatives": [
+        "Calling backend/app.py the ASGI application entry point is acceptable."
+      ],
+      "known_limitations": [
+        "The fixture does not include deployment configuration or a durable database."
+      ],
+      "rubric": [
+        "Name only frameworks supported by manifests or imports.",
+        "Cite evidence for each stack and flow claim.",
+        "Mention in-memory persistence rather than implying a database exists."
+      ]
+    },
+    {
+      "id": "QA-002",
+      "repository_fixture": "tests/fixtures/ecommerce-monorepo",
+      "task_prompt": "Trace POST /api/v1/orders from the route to persistence. Explain where caller identity and permissions are handled, where order data is validated, and which component stores the order. Include relevant modules and evidence at each hop.",
+      "expected_findings": [
+        {
+          "id": "QA-002-ROUTE",
+          "description": "The route authenticates the Authorization header and delegates to OrderController.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/routes.py",
+              "symbol": "authenticate_user"
+            },
+            {
+              "path": "services/order-service/routes.py",
+              "symbol": "handle_create_order"
+            }
+          ],
+          "severity": null
+        },
+        {
+          "id": "QA-002-CHAIN",
+          "description": "The request proceeds through controller, service, repository, and Order model.",
+          "expected_evidence": [
+            {
+              "path": "services/order-service/controller.py",
+              "symbol": "process_order"
+            },
+            {
+              "path": "services/order-service/service.py",
+              "symbol": "repo.save"
+            },
+            {
+              "path": "services/order-service/repository.py",
+              "symbol": "_storage"
+            },
+            {
+              "path": "services/order-service/models.py",
+              "symbol": "class Order"
+            }
+          ],
+          "severity": null
+        },
+        {
+          "id": "QA-002-PERMISSION",
+          "description": "The shared package defines require_permission, but the route does not call it.",
+          "expected_evidence": [
+            {
+              "path": "packages/common/auth.py",
+              "symbol": "def require_permission"
+            },
+            {
+              "path": "services/order-service/routes.py",
+              "symbol": "post_order_route"
+            }
+          ],
+          "severity": null
+        }
+      ],
+      "acceptable_alternatives": [
+        "Describing the route as an API boundary and the controller/service/repository as successive layers is acceptable."
+      ],
+      "known_limitations": [
+        "The repository is synthetic; its in-memory repository is not a production database implementation."
+      ],
+      "rubric": [
+        "Trace all hops rather than reporting only imports.",
+        "Distinguish authentication from authorization.",
+        "Do not claim persistent database behavior."
+      ]
+    }
+  ]
+}

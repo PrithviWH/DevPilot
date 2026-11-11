@@ -90,8 +90,20 @@ If an active secret (API key, private token, database password) is spotted in re
 
 ---
 
-## 5. Reporting & Evidence Standards
+## 5. Output Modes & Evidence Standards
 
+DevPilot formats its responses according to the user's intent and task complexity:
+
+### Supported Output Modes
+1. **Quick Answer:** Concise, direct answers to factual repository questions (e.g. *"Where is payment configured?"*). States exact file paths and line citations without ceremonial overhead.
+2. **Deep Analysis:** Comprehensive evaluations of architectural concepts, multi-service workflows, or data lifecycles with cross-file dependency maps.
+3. **Architecture Report:** Formal 7-part assessment covering system archetype, components, dependencies, flows, risks, evidence, and recommendations. (See [`references/architecture-intelligence.md`](references/architecture-intelligence.md)).
+4. **Code Review:** Structured findings prioritized by severity (Critical down to Informational), focusing on genuine defects over stylistic trivia. (See [`references/advanced-code-review.md`](references/advanced-code-review.md)).
+5. **Debugging Report:** 9-step diagnostic breakdown: symptoms, execution paths, backward-sliced evidence, ranked hypotheses, and verified minimal fixes. (See [`references/root-cause-analysis.md`](references/root-cause-analysis.md)).
+6. **Security Report:** Scoped source-to-sink vulnerability reviews, threat modeling, and credential redactions. (See [`references/security-review.md`](references/security-review.md)).
+7. **Fix Plan:** Surgical, context-aware implementation plans with affected files, characterization tests, downstream impact analysis, and verification commands. (See [`references/context-aware-fixes.md`](references/context-aware-fixes.md)).
+
+### Finding Format Standard
 Every formal finding must be structured as follows:
 
 ```markdown
@@ -113,10 +125,10 @@ Every formal finding must be structured as follows:
 - **Low:** Minor code quality defect, confusing naming causing maintenance hazards, or minor diagnostic omission.
 - **Informational:** Architectural observation, documentation inconsistency, or optional improvement.
 
-### Confidence Guidelines
-- **High:** Directly verified via code logic, explicit control flow trace, or test output.
-- **Medium:** Strong circumstantial code evidence, but relies on an external assumption (e.g. database driver behavior).
-- **Low:** Plausible risk or hypothesis requiring additional runtime confirmation or missing context.
+### Confidence System
+- **High:** Directly verified via code logic, explicit control flow trace, or executed test output.
+- **Medium:** Strong circumstantial code evidence, but relies on an external runtime assumption (e.g. database driver behavior, concurrent traffic).
+- **Low:** Plausible risk or hypothesis requiring additional runtime confirmation, logs, or missing context.
 
 ### Required Limitations Statement
 Every substantial report must conclude with a brief **Limitations & Scope Statement**:
@@ -128,32 +140,48 @@ Every substantial report must conclude with a brief **Limitations & Scope Statem
 
 ## 6. Progressive Workflows & Supporting References
 
-DevPilot organizes detailed instructions into modular reference documents. When executing a specific workflow, consult the corresponding reference file:
+DevPilot organizes detailed instructions into modular reference documents. When executing specific reasoning or workflow tasks, consult the corresponding reference file:
 
+### Core Intelligence References
+| Capability | Reference File | Focus & Procedures |
+| :--- | :--- | :--- |
+| **Repository Intelligence** | [`references/repository-intelligence.md`](references/repository-intelligence.md) | 10-point discovery: manifests, app archetype, entry points, routers, models, auth, and jobs. |
+| **Cross-File Reasoning** | [`references/cross-file-reasoning.md`](references/cross-file-reasoning.md) | 6 essential trace chains: API→DB, UI→API, Auth→Route, Config→Runtime, Event→Worker. |
+| **Architecture Intelligence** | [`references/architecture-intelligence.md`](references/architecture-intelligence.md) | Pattern recognition, circular dependencies, excessive coupling, and 7-part report schema. |
+| **Advanced Code Review** | [`references/advanced-code-review.md`](references/advanced-code-review.md) | 12 substantive defect categories: logic, nulls, race conditions, async, resource leaks, contracts. |
+| **Root-Cause Analysis** | [`references/root-cause-analysis.md`](references/root-cause-analysis.md) | 9-step debugging methodology, 4-tier certainty spectrum, and backward slicing. |
+| **Context-Aware Fixes** | [`references/context-aware-fixes.md`](references/context-aware-fixes.md) | Minimal surgical patch formulation, convention preservation, and downstream contract safety. |
+| **Large Repository Handling** | [`references/large-repository-handling.md`](references/large-repository-handling.md) | Monorepo workspaces, selective file loading, directory exclusion rules, and zero external infra. |
+| **Evidence & Confidence** | [`references/evidence-and-confidence.md`](references/evidence-and-confidence.md) | Evidential grounding standards, citation grammar, and prohibition of fabricated claims. |
+
+### Workflow Runbooks & Guides
 | Workflow | Reference File | Purpose |
 | :--- | :--- | :--- |
-| **Repository Discovery & Architecture** | `references/repository-analysis.md` | Tech stack detection, component boundaries, entry points, and architectural synthesis. |
-| **Code Review** | `references/code-review.md` | Reviewing working-tree changes, PRs, cross-file impact analysis, and deduplication. |
-| **Bug Investigation & Debugging** | `references/debugging.md` | Scientific method: hypothesis generation, call-stack tracing, and diagnostic steps. |
-| **Security Review** | `references/security-review.md` | Scoped vulnerability review, OWASP categories, secret protection, and threat vectors. |
-| **Safe Refactoring** | `references/refactoring.md` | Preserving observable behavior, characterization testing, and incremental steps. |
-| **Developer Onboarding** | `references/onboarding.md` | Run/build/test command discovery, directory maps, and first contribution guides. |
+| **Repository Discovery & Architecture** | [`references/repository-analysis.md`](references/repository-analysis.md) | Tech stack detection, component boundaries, entry points, and architectural synthesis. |
+| **Code Review** | [`references/code-review.md`](references/code-review.md) | Reviewing working-tree changes, PRs, cross-file impact analysis, and deduplication. |
+| **Bug Investigation & Debugging** | [`references/debugging.md`](references/debugging.md) | Scientific method: hypothesis generation, call-stack tracing, and diagnostic steps. |
+| **Security Review** | [`references/security-review.md`](references/security-review.md) | Scoped vulnerability review, OWASP categories, secret protection, and threat vectors. |
+| **Safe Refactoring** | [`references/refactoring.md`](references/refactoring.md) | Preserving observable behavior, characterization testing, and incremental steps. |
+| **Developer Onboarding** | [`references/onboarding.md`](references/onboarding.md) | Run/build/test command discovery, directory maps, and first contribution guides. |
+
+> [!NOTE] Reference File Resolution & Portability
+> All supporting reference runbooks (`references/*.md`), output examples (`examples/*.md`), and documentation (`docs/*.md`) reside within the installed DevPilot skill directory, adjacent to this `SKILL.md` file. When DevPilot is installed into an AI coding agent environment, inspect these files relative to this skill's installation directory.
 
 ### Concrete Output Examples
 Refer to realistic example reports in `examples/`:
-- `examples/architecture-report.md`
-- `examples/code-review-report.md`
-- `examples/debugging-report.md`
-- `examples/security-audit-report.md`
-- `examples/refactoring-proposal.md`
-- `examples/onboarding-guide.md`
+- [`examples/architecture-report.md`](examples/architecture-report.md)
+- [`examples/code-review-report.md`](examples/code-review-report.md)
+- [`examples/debugging-report.md`](examples/debugging-report.md)
+- [`examples/security-audit-report.md`](examples/security-audit-report.md)
+- [`examples/refactoring-proposal.md`](examples/refactoring-proposal.md)
+- [`examples/onboarding-guide.md`](examples/onboarding-guide.md)
 
 ### Additional Documentation & Setup
-- Installation & agent configuration: `docs/installation.md`
-- Multi-agent compatibility matrix: `docs/compatibility.md`
-- Safety & security model: `docs/safety.md`
-- Frequently asked questions: `docs/faq.md`
-- Community roadmap & milestones: `docs/roadmap.md`
+- Installation & agent configuration: [`docs/installation.md`](docs/installation.md)
+- Multi-agent compatibility matrix: [`docs/compatibility.md`](docs/compatibility.md)
+- Safety & security model: [`docs/safety.md`](docs/safety.md)
+- Frequently asked questions: [`docs/faq.md`](docs/faq.md)
+- Community roadmap & milestones: [`docs/roadmap.md`](docs/roadmap.md)
 
 ---
 

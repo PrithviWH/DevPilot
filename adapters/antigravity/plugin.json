@@ -3,11 +3,5 @@
   "version": "1.0.0",
   "description": "Evidence-driven AI coding skill for repository discovery, architecture mapping, code review, hypothesis-driven debugging, security audits, and safe refactoring.",
   "author": "DevPilot Contributors",
-  "homepage": "https://github.com/example/DevPilot",
-  "skills": [
-    {
-      "name": "devpilot",
-      "path": "../../SKILL.md"
-    }
-  ]
+  "homepage": "https://github.com/PrithviWH/DevPilot"
 }

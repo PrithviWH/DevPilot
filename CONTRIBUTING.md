@@ -47,7 +47,7 @@ All validation checks must pass:
 
 ## 5. Pull Request Process
 
-1. Fork the repository and create a feature branch (`git checkout -b feature/my-new-workflow`).
+1. Fork the repository (`https://github.com/PrithviWH/DevPilot.git`) and create a feature branch (`git checkout -b feature/my-new-workflow`).
 2. Make surgical, well-documented changes.
 3. Run `python tests/validate.py` and verify all tests pass.
 4. Ensure your commit messages clearly explain the motivation for the change.

@@ -1,0 +1,10 @@
+{
+  "name": "ecommerce-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-service e-commerce platform monorepo",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ]
+}
