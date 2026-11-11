@@ -1,0 +1,13 @@
+[project]
+name = "multilang-service"
+version = "0.1.0"
+description = "Multi-language service fixture for DevPilot evaluation"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.28.0",
+    "pydantic>=2.6.0"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
