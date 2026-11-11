@@ -13,7 +13,31 @@ Before installing DevPilot, ensure you have:
 
 ---
 
-## 2. Agent-Specific Installation Instructions
+## 2. Automated Installation with `adapters/install.py`
+
+DevPilot provides a cross-platform installer script in `adapters/install.py`:
+
+```bash
+# Clone the repository
+git clone https://github.com/example/DevPilot.git
+cd DevPilot
+
+# Install for Google Antigravity (global)
+python adapters/install.py --agent antigravity
+
+# Or install for Claude Code
+python adapters/install.py --agent claude-code
+
+# Or install into current project for Cursor / Windsurf
+python adapters/install.py --agent cursor
+
+# Or install across all supported agents
+python adapters/install.py --agent all
+```
+
+---
+
+## 3. Manual Agent-Specific Installation Instructions
 
 ### Target A: Google Antigravity (Verified)
 *Tested on Antigravity v1.0+ / Antigravity 2.0*

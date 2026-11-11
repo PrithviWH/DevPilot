@@ -144,12 +144,16 @@ Refer to realistic example reports in `examples/`:
 - `examples/architecture-report.md`
 - `examples/code-review-report.md`
 - `examples/debugging-report.md`
+- `examples/security-audit-report.md`
+- `examples/refactoring-proposal.md`
+- `examples/onboarding-guide.md`
 
 ### Additional Documentation & Setup
 - Installation & agent configuration: `docs/installation.md`
 - Multi-agent compatibility matrix: `docs/compatibility.md`
 - Safety & security model: `docs/safety.md`
 - Frequently asked questions: `docs/faq.md`
+- Community roadmap & milestones: `docs/roadmap.md`
 
 ---
 

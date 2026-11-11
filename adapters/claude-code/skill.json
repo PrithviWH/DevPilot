@@ -1,0 +1,14 @@
+{
+  "name": "devpilot",
+  "version": "1.0.0",
+  "description": "Evidence-driven AI coding skill for repository discovery, architecture mapping, code review, hypothesis-driven debugging, security audits, and safe refactoring.",
+  "instructions": "../../SKILL.md",
+  "triggers": [
+    "analyze repository",
+    "review code",
+    "debug error",
+    "security audit",
+    "refactor",
+    "onboard"
+  ]
+}

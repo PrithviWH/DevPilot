@@ -41,7 +41,20 @@ DevPilot enforces a disciplined, evidence-grounded approach:
 
 ## Quick Installation
 
-### Antigravity (Verified)
+### Automated Multi-Agent Installer (Recommended)
+DevPilot includes a cross-platform installer that configures your target coding agent automatically:
+
+```bash
+# Install for Google Antigravity
+python adapters/install.py --agent antigravity
+
+# Install for Claude Code, Cursor, Windsurf, or all agents
+python adapters/install.py --agent all
+```
+
+### Manual Installation
+
+#### Antigravity (Verified)
 Clone DevPilot directly into your Antigravity skills directory:
 
 ```bash
@@ -53,7 +66,7 @@ git clone https://github.com/example/DevPilot.git $target
 git clone https://github.com/example/DevPilot.git ~/.gemini/config/skills/devpilot
 ```
 
-### Claude Code (Documented)
+#### Claude Code (Documented)
 ```bash
 mkdir -p .claude/skills
 git clone https://github.com/example/DevPilot.git .claude/skills/devpilot
@@ -78,6 +91,18 @@ Once installed in your agent workspace, ask DevPilot natural-language engineerin
 ### 3. Hypothesis-Driven Debugging
 > *"The checkout endpoint intermittently creates duplicate orders. Trace the request flow, formulate candidate hypotheses, and propose the smallest safe diagnostic step."*  
 > See example output: [examples/debugging-report.md](examples/debugging-report.md)
+
+### 4. Scoped Security Audit
+> *"Perform a security audit on our payment and auth endpoints. Trace untrusted inputs to database sinks and flag any credential leaks."*  
+> See example output: [examples/security-audit-report.md](examples/security-audit-report.md)
+
+### 5. Architectural Refactoring Proposal
+> *"Propose a plan to refactor this monolithic calculation engine without breaking existing callers or changing financial math."*  
+> See example output: [examples/refactoring-proposal.md](examples/refactoring-proposal.md)
+
+### 6. Developer Onboarding Tour
+> *"I am new to this codebase. Generate a setup runbook, map important directories, and suggest a good first contribution."*  
+> See example output: [examples/onboarding-guide.md](examples/onboarding-guide.md)
 
 ---
 
@@ -110,6 +135,12 @@ DevPilot/
 ├── CODE_OF_CONDUCT.md               # Community standards
 ├── SECURITY.md                      # Vulnerability reporting & safety policies
 ├── CHANGELOG.md                     # Release version history
+├── adapters/                        # Multi-agent integration adapters & installer
+│   ├── install.py                   # Automated cross-platform installer CLI
+│   ├── antigravity/plugin.json      # Antigravity plugin descriptor
+│   ├── claude-code/skill.json       # Claude Code skill definition
+│   ├── cursor/.cursorrules          # Cursor rules template
+│   └── windsurf/.windsurfrules      # Windsurf rules template
 ├── references/                      # Modular engineering workflows
 │   ├── repository-analysis.md       # Architecture & discovery methodology
 │   ├── code-review.md               # Review criteria & severity calibration
@@ -120,14 +151,19 @@ DevPilot/
 ├── examples/                        # Reference output reports
 │   ├── architecture-report.md       # Sample architectural evaluation
 │   ├── code-review-report.md        # Sample pull request review
-│   └── debugging-report.md          # Sample bug investigation
+│   ├── debugging-report.md          # Sample bug investigation
+│   ├── security-audit-report.md     # Sample source-to-sink security audit
+│   ├── refactoring-proposal.md      # Sample architectural refactoring plan
+│   └── onboarding-guide.md          # Sample developer onboarding runbook
 ├── docs/                            # Guides & Specifications
 │   ├── installation.md              # Multi-agent setup instructions
 │   ├── compatibility.md             # Verified agent matrix & requirements
 │   ├── safety.md                    # Permission model & injection defense
-│   └── faq.md                       # Frequently asked questions
+│   ├── faq.md                       # Frequently asked questions
+│   └── roadmap.md                   # Community roadmap & future milestones
 └── tests/                           # Evaluation & validation suite
     ├── validate.py                  # Static repository & link validation script
+    ├── evaluate.py                  # Automated scenario evaluation runner
     ├── evaluation-cases.md          # Master test suite & quality rubrics
     ├── scenarios/                   # Detailed evaluation scenarios
     └── fixtures/                    # Test fixtures (multi-lang, defects, clean)
@@ -137,7 +173,15 @@ DevPilot/
 
 ## Development & Verification
 
-Run the automated static test suite to verify Markdown link integrity, YAML frontmatter, fixture completeness, and secret prevention:
+Run both the static validation suite and automated scenario evaluation suite:
+
+```bash
+# 1. Validate markdown, link integrity, frontmatter schema, and secret leaks
+python tests/validate.py
+
+# 2. Run automated scenario evaluation and scoring rubric
+python tests/evaluate.py
+```
 
 ```bash
 python tests/validate.py

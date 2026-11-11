@@ -81,3 +81,10 @@ To confirm the race condition locally without production traffic:
 
 1. **Unit Test:** Add test in `tests/unit/order-service.test.ts` verifying that passing an identical idempotency key returns the cached order response without re-invoking payment gateway.
 2. **Concurrency Integration Test:** Add test in `tests/integration/checkout.test.ts` firing 5 concurrent requests with the same key and asserting exactly 1 order is created and 4 return the idempotent cached receipt.
+
+---
+
+## 7. Scope & Limitations Statement
+
+- **Inspected Files:** `src/routes/order.routes.ts`, `src/controllers/order-controller.ts`, `src/domain/order/order-service.ts`, `src/domain/cart/cart-service.ts`, `src/infra/payments/stripe.ts`, and `src/infra/db/order-repository.ts`.
+- **Runtime Limitations:** Diagnostic conclusions are based on static code analysis and incident log telemetry. Live Stripe webhook re-delivery and downstream warehouse logistics consumers were not inspected.
