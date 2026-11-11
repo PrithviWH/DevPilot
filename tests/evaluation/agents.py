@@ -549,13 +549,23 @@ def check_agent_auth(agent_name: str, binary_path: str) -> Tuple[bool, str]:
         except Exception as e:
             return False, f"Auth check error: {e}"
     elif agent_name == "Gemini CLI":
-        gemini_dir = Path.home() / ".gemini"
-        oauth_file = gemini_dir / "oauth_creds.json"
-        if oauth_file.exists() and oauth_file.stat().st_size > 50:
-            return True, "OAuth credentials found in ~/.gemini/oauth_creds.json"
         if os.getenv("GEMINI_API_KEY"):
             return True, "GEMINI_API_KEY environment variable configured"
-        return False, "No Gemini credentials found. Run 'gemini' to authenticate or set GEMINI_API_KEY."
+        gemini_dir = Path.home() / ".gemini"
+        settings_file = gemini_dir / "settings.json"
+        selected_type = None
+        if settings_file.exists():
+            try:
+                sdata = json.loads(settings_file.read_text(encoding="utf-8"))
+                selected_type = sdata.get("security", {}).get("auth", {}).get("selectedType")
+            except Exception:
+                pass
+        if selected_type == "gemini-api-key" or not selected_type:
+            return False, "Gemini CLI configured for API key auth, but GEMINI_API_KEY environment variable is missing. Set GEMINI_API_KEY to run live benchmarks."
+        oauth_file = gemini_dir / "oauth_creds.json"
+        if oauth_file.exists() and oauth_file.stat().st_size > 50:
+            return True, f"OAuth credentials found in ~/.gemini/oauth_creds.json (selected: {selected_type})"
+        return False, "No valid Gemini credentials found. Set GEMINI_API_KEY to authenticate."
     return False, "Interactive editor / manual transcript review mode."
 
 
