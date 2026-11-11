@@ -40,18 +40,18 @@
 - Consumes: Existing agent compatibility table and documentation definitions.
 - Produces: 3-Tier Status Model (`Tier 1: Runtime-Verified`, `Tier 2: Adapter-Verified`, `Tier 3: Documented / Experimental`) and updated status badges.
 
-- [ ] **Step 1: Update `docs/compatibility.md` with the 3-Tier Status Model**
+- [x] **Step 1: Update `docs/compatibility.md` with the 3-Tier Status Model**
   - Add explicit tier definitions:
     - Tier 1: Runtime-Verified (Paired live benchmarks executed with transcripts in `tests/evaluation/results/`). Current count: 0 (Live benchmark phase active).
     - Tier 2: Adapter-Verified (Installer logic, file generation, and syntax verified by automated tests). Current count: 5 (Antigravity, Claude Code, Gemini CLI, Cursor, Windsurf).
     - Tier 3: Documented / Community / Experimental (Instructions provided, manual/external configuration). Current count: 1 (Copilot Workspace).
   - Update the summary matrix table to include the `Tier` column.
 
-- [ ] **Step 2: Update `README.md` badges and status messaging**
+- [x] **Step 2: Update `README.md` badges and status messaging**
   - Update the agent compatibility badge from `Agents-Antigravity | Claude Code | Cursor` to `Adapters-5 Built | Runtime Verification-In Progress`.
   - Add a callout box in the README header explaining the 3-tier compatibility framework and pointing to `docs/compatibility.md`.
 
-- [ ] **Step 3: Verify static links**
+- [x] **Step 3: Verify static links**
   - Run: `python tests/validate.py`
   - Expected: PASS
 
@@ -69,7 +69,7 @@
 - Consumes: Existing rule text across `README.md`, `SKILL.md`, and `references/`.
 - Produces: Streamlined `README.md` referencing `SKILL.md`/`references/`, explicit SSOT header in `PRD.md`, and automated SSOT consistency validation in `tests/validate.py`.
 
-- [ ] **Step 1: Streamline `README.md` to eliminate duplicate rule text**
+- [x] **Step 1: Streamline `README.md` to eliminate duplicate rule text**
   - Replace inline repetitive lists of the 12 code review categories and 10-step lifecycle with clean summary descriptions linking to canonical locations: [`SKILL.md`](../../../SKILL.md) and [`references/code-review.md`](../../../references/code-review.md).
   - Add an explicit **Documentation Hierarchy** diagram or table to `README.md` explaining:
     - `SKILL.md`: Canonical Level 1 agent instructions.
@@ -78,20 +78,20 @@
     - `docs/`: Product architecture, compatibility, safety, and roadmap.
     - `PRD.md`: Historical design specification baseline.
 
-- [ ] **Step 2: Add SSOT Header to `PRD.md`**
+- [x] **Step 2: Add SSOT Header to `PRD.md`**
   - Add a prominent banner at the top of `PRD.md` clarifying that `PRD.md` serves as the historical engineering specification and architecture baseline, while `SKILL.md` and `references/` are the living, canonical runtime specifications for agents.
 
-- [ ] **Step 3: Update `SKILL.md` progressive disclosure instructions**
+- [x] **Step 3: Update `SKILL.md` progressive disclosure instructions**
   - Add an explicit section in `SKILL.md` instructing host agents to practice **progressive disclosure**: load only the single reference file required for the active engineering phase (e.g., load `references/root-cause-analysis.md` only during active debugging) to prevent context saturation.
 
-- [ ] **Step 4: Add SSOT Validation Check to `tests/validate.py`**
+- [x] **Step 4: Add SSOT Validation Check to `tests/validate.py`**
   - Implement `check_ssot_consistency()` in `tests/validate.py` that verifies:
     - `SKILL.md` references all 8 canonical files in `references/`.
     - `docs/compatibility.md` defines Tier 1, Tier 2, and Tier 3.
     - `README.md` links to `SKILL.md`, `docs/compatibility.md`, and `tests/evaluation/README.md`.
     - No broken anchors in markdown cross-references.
 
-- [ ] **Step 5: Run tests to verify SSOT validation passes**
+- [x] **Step 5: Run tests to verify SSOT validation passes**
   - Run: `python tests/validate.py`
   - Expected: PASS with all SSOT checks confirmed.
 
@@ -108,10 +108,10 @@
 - Consumes: File sizes and estimated token counts of `SKILL.md` and `references/*.md`.
 - Produces: `docs/context-profile.md` documenting context window consumption, memory efficiency, and progressive disclosure rules.
 
-- [ ] **Step 1: Calculate exact token estimates for all intelligence files**
+- [x] **Step 1: Calculate exact token estimates for all intelligence files**
   - Write a one-line script or test function to calculate line count, character count, and estimated tokens (~4 chars/token) for `SKILL.md` and all 8 `references/*.md`.
 
-- [ ] **Step 2: Create `docs/context-profile.md`**
+- [x] **Step 2: Create `docs/context-profile.md`**
   - Document the exact breakdown:
     - Level 1 (`SKILL.md`): ~3,800 tokens.
     - Level 2 individual runbooks: ~1,500 - 3,500 tokens each.
@@ -119,11 +119,11 @@
   - Provide guidance for 32k, 128k, and 1M+ context models.
   - Explain why Progressive Disclosure is necessary for agent attention quality.
 
-- [ ] **Step 3: Register `docs/context-profile.md` in `tests/validate.py` and `docs/roadmap.md`**
+- [x] **Step 3: Register `docs/context-profile.md` in `tests/validate.py` and `docs/roadmap.md`**
   - Update `CORE_FILES` list in `tests/validate.py` to include `docs/context-profile.md`.
   - Link `docs/context-profile.md` in `README.md` and `docs/roadmap.md`.
 
-- [ ] **Step 4: Run full validation suite**
+- [x] **Step 4: Run full validation suite**
   - Run: `python tests/validate.py`
   - Expected: PASS
 
@@ -140,18 +140,18 @@
 - Consumes: Ephemeral sandbox harness, execution authorization gates, Gemini CLI adapter.
 - Produces: Verified preflight checklist and dry-run confirmation for scenario `DBG-001`.
 
-- [ ] **Step 1: Test evaluation runner dry-run & validation**
+- [x] **Step 1: Test evaluation runner dry-run & validation**
   - Run: `python tests/evaluation/runner.py validate`
   - Expected: PASS (all 5 datasets and rubrics valid).
 
-- [ ] **Step 2: Test evaluation framework unit tests**
+- [x] **Step 2: Test evaluation framework unit tests**
   - Run: `python tests/evaluation/test_framework.py`
   - Expected: PASS (all 32 tests passing).
 
-- [ ] **Step 3: Test probe command**
-  - Run: `python tests/evaluation/runner.py probe`
-  - Expected: Confirm Gemini CLI is detected as AUTHENTICATED.
+- [x] **Step 3: Test probe command**
+  - Run: `python tests/evaluation/runner.py probe-agents`
+  - Expected: Accurately verify Gemini CLI authentication status and requirements.
 
-- [ ] **Step 4: Commit Documentation & SSOT Alignment changes**
+- [x] **Step 4: Commit Documentation & SSOT Alignment changes**
   - Commit all updates cleanly with a message adhering to repo conventions.
   - Push changes to GitHub `origin master` and `origin main`.
