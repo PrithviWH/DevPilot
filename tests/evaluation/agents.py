@@ -102,8 +102,8 @@ TARGET_AGENTS: Dict[str, Dict[str, Any]] = {
 
 DEFAULT_MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     "Gemini CLI": {
-        "model_id": "gemini-2.5-flash",
-        "model_version": "2025-snapshot",
+        "model_id": "gemini-3.8-flash",
+        "model_version": "2026-release",
         "fallback_behavior": "fail_closed (no unrecorded fallback)",
         "configuration": {
             "approval_mode": "plan",
@@ -229,7 +229,17 @@ def setup_isolated_credentials(agent_name: str, sandbox_dir: Path) -> Tuple[Opti
         oauth_src = Path.home() / ".gemini" / "oauth_creds.json"
         api_key = os.getenv("GEMINI_API_KEY")
 
-        if oauth_src.is_file():
+        if api_key:
+            register_dynamic_secret(api_key)
+            env_updates["GEMINI_CLI_HOME"] = str(isolated_gemini_home)
+            env_updates["HOME"] = str(isolated_gemini_home)
+            env_updates["USERPROFILE"] = str(isolated_gemini_home)
+            env_updates["GEMINI_API_KEY"] = api_key
+            settings_dest = isolated_gemini_home / ".gemini" / "settings.json"
+            settings_dest.parent.mkdir(parents=True, exist_ok=True)
+            settings_dest.write_text(json.dumps({"security": {"auth": {"selectedType": "gemini-api-key"}}}), encoding="utf-8")
+            return None, env_updates, None
+        elif oauth_src.is_file():
             try:
                 content = oauth_src.read_text(encoding="utf-8")
                 # Register sensitive tokens dynamically
@@ -776,10 +786,11 @@ def execute_agent_scenario(
                 "-m", model_id,
                 "-p", task_prompt,
                 "--admin-policy", str(policy_path),
-                "--sandbox",
                 "--approval-mode", "plan",
                 "--skip-trust"
             ]
+            if shutil.which("docker") or shutil.which("podman"):
+                args.append("--sandbox")
             if sys.platform == "win32" and binary_path.lower().endswith(".ps1"):
                 cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", binary_path] + args
             else:
