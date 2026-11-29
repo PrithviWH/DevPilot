@@ -80,6 +80,7 @@ def check_required_files():
     required = [
         "README.md",
         "SKILL.md",
+        "AGENTS.md",
         "LICENSE",
         "CONTRIBUTING.md",
         "CODE_OF_CONDUCT.md",
