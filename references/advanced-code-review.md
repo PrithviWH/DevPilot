@@ -88,7 +88,7 @@ DE-PRIORITIZED: Cosmetic formatting, lint stylistic choices, naming pedantry
 
 ## 3. Finding Format Standard
 
-Every code review finding must be presented using this concrete schema:
+Every code review finding must follow the canonical DevPilot finding schema (consistent with `SKILL.md` and `references/code-review.md`):
 
 ```markdown
 ### [HIGH] Unhandled NoneType in Order Status Serialization
@@ -97,8 +97,6 @@ Every code review finding must be presented using this concrete schema:
 - **Confidence:** High
 - **Location:** `services/order_service.py:84-91`
 - **Defect Category:** Null and Undefined Handling
-- **Explanation:** The function `serialize_order()` accesses `order.payment.transaction_id` directly. For newly created orders where payment has not yet been processed, `order.payment` is `None`, triggering an unhandled `AttributeError`.
-- **Why It Matters:** Any API request querying order status prior to payment completion will crash with an HTTP 500 Internal Server Error, preventing users from viewing their pending orders.
 - **Evidence:**
   ```python
   # services/order_service.py:88
@@ -107,7 +105,8 @@ Every code review finding must be presented using this concrete schema:
       "transaction_id": order.payment.transaction_id  # Unsafe dereference: payment can be None
   }
   ```
-- **Suggested Remediation:**
+- **Impact:** The function `serialize_order()` accesses `order.payment.transaction_id` directly. For newly created orders where payment has not yet been processed, `order.payment` is `None`, triggering an unhandled `AttributeError` and crashing API requests with HTTP 500.
+- **Recommendation:**
   ```python
   # Use safe navigation / conditional check
   return {

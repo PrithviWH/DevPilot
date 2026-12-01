@@ -39,6 +39,9 @@ END_MARKER = "# <<< END DEVPILOT RULES <<<"
 MANIFEST_FILENAME = ".devpilot-manifest.json"
 BACKUP_DIRNAME = ".devpilot-backups"
 
+SKILL_ROOT_FILES = ("SKILL.md", "LICENSE")
+SKILL_CONTENT_DIRS = ("references", "examples")
+
 EXCLUDE_PATTERNS = {
     ".git",
     "__pycache__",
@@ -60,6 +63,11 @@ AGENT_TARGETS = {
         "name": "Google Antigravity",
         "default_path": USER_HOME / ".gemini" / "config" / "skills" / "devpilot",
         "type": "directory_copy"
+    },
+    "antigravity-plugin": {
+        "name": "Google Antigravity (Plugin Bundle)",
+        "default_path": USER_HOME / ".gemini" / "config" / "plugins" / "devpilot",
+        "type": "plugin_bundle"
     },
     "claude-code": {
         "name": "Claude Code",
@@ -157,14 +165,14 @@ def is_devpilot_directory(dir_path: Path) -> bool:
         except Exception:
             pass
 
-    skill_path = dir_path / "SKILL.md"
-    if skill_path.exists() and skill_path.is_file():
-        try:
-            content = skill_path.read_text(encoding="utf-8", errors="ignore")[:1000]
-            if re.search(r"^\s*name:\s*['\"]?devpilot['\"]?", content, re.MULTILINE):
-                return True
-        except Exception:
-            pass
+    for skill_path in (dir_path / "SKILL.md", dir_path / "skills" / "devpilot" / "SKILL.md"):
+        if skill_path.exists() and skill_path.is_file():
+            try:
+                content = skill_path.read_text(encoding="utf-8", errors="ignore")[:1000]
+                if re.search(r"^\s*name:\s*['\"]?devpilot['\"]?", content, re.MULTILINE):
+                    return True
+            except Exception:
+                pass
 
     return False
 
@@ -356,25 +364,36 @@ def inspect_rule_markers(content: str) -> Tuple[str, Optional[Tuple[int, int]], 
     return "valid", (begin_idx, end_idx), None
 
 
+def _is_excluded_name(name: str) -> bool:
+    """Returns True if a file or directory name matches EXCLUDE_PATTERNS."""
+    if name.startswith(".") or name in EXCLUDE_PATTERNS:
+        return True
+    return any(
+        name.endswith(pat.replace("*", ""))
+        for pat in EXCLUDE_PATTERNS
+        if pat.startswith("*")
+    )
+
+
 def collect_source_files(src_root: Path) -> List[Path]:
-    """Collects relative paths of files in src_root that should be installed."""
-    installed_files = []
-    for root, dirs, files in os.walk(src_root):
-        rel_root = Path(root).relative_to(src_root)
+    """Collects relative paths of runtime skill files in src_root (excluding repo/dev/adapter files)."""
+    installed_files: List[Path] = []
 
-        # Prune excluded directories in-place
-        dirs[:] = [
-            d for d in dirs
-            if d not in EXCLUDE_PATTERNS and not any(p.startswith(".") for p in d.split("/"))
-        ]
+    for filename in SKILL_ROOT_FILES:
+        candidate = src_root / filename
+        if candidate.is_file():
+            installed_files.append(Path(filename))
 
-        for file in files:
-            if any(file.endswith(ext.replace("*", "")) for ext in EXCLUDE_PATTERNS if ext.startswith("*")):
-                continue
-            if file in EXCLUDE_PATTERNS:
-                continue
-            rel_file = rel_root / file if str(rel_root) != "." else Path(file)
-            installed_files.append(rel_file)
+    for subdir in SKILL_CONTENT_DIRS:
+        sub_path = src_root / subdir
+        if not sub_path.is_dir():
+            continue
+        for root, dirs, files in os.walk(sub_path):
+            rel_root = Path(root).relative_to(src_root)
+            dirs[:] = [d for d in dirs if not _is_excluded_name(d)]
+            for file in files:
+                if not _is_excluded_name(file):
+                    installed_files.append(rel_root / file)
 
     return sorted(installed_files)
 
@@ -383,7 +402,8 @@ def install_to_directory(
     src_root: Path,
     dest_dir: Path,
     force: bool = False,
-    dry_run: bool = False
+    dry_run: bool = False,
+    plugin_bundle: bool = False
 ) -> Tuple[bool, str]:
     """
     Safely installs DevPilot skill files to dest_dir.
@@ -401,6 +421,19 @@ def install_to_directory(
     if not files_to_install:
         return False, f"No installable source files found in {src_root}."
 
+    file_mappings: List[Tuple[Path, Path]] = []
+    if plugin_bundle:
+        plugin_manifest = src_root / "adapters" / "antigravity" / "plugin.json"
+        if not plugin_manifest.is_file():
+            return False, f"Antigravity plugin manifest not found at {plugin_manifest}."
+        file_mappings.append((plugin_manifest, Path("plugin.json")))
+        skill_prefix = Path("skills") / "devpilot"
+        for rel_path in files_to_install:
+            file_mappings.append((src_root / rel_path, skill_prefix / rel_path))
+    else:
+        for rel_path in files_to_install:
+            file_mappings.append((src_root / rel_path, rel_path))
+
     if dest_dir.exists():
         if not is_devpilot_directory(dest_dir):
             return False, (
@@ -417,27 +450,26 @@ def install_to_directory(
         if dry_run:
             print(f"  [DRY-RUN] Destination '{dest_dir}' is an existing DevPilot installation.")
             create_backup(dest_dir, dry_run=True)
-            print(f"  [DRY-RUN] Would update {len(files_to_install)} skill files while preserving unrelated user files.")
+            print(f"  [DRY-RUN] Would update {len(file_mappings)} skill files while preserving unrelated user files.")
             return True, f"Dry-run: would update DevPilot at {dest_dir}"
 
         # Create backup in hidden backup directory before updating
         create_backup(dest_dir, dry_run=False)
 
     if dry_run:
-        print(f"  [DRY-RUN] Would create directory '{dest_dir}' and install {len(files_to_install)} skill files.")
+        print(f"  [DRY-RUN] Would create directory '{dest_dir}' and install {len(file_mappings)} skill files.")
         return True, f"Dry-run: would install DevPilot into {dest_dir}"
 
     dest_dir.mkdir(parents=True, exist_ok=True)
     manifest_paths = []
 
-    for rel_path in files_to_install:
-        src_file = src_root / rel_path
-        target_file = dest_dir / rel_path
+    for src_file, dest_rel in file_mappings:
+        target_file = dest_dir / dest_rel
         try:
             safe_write_file(src_file, target_file, dest_dir)
         except SecurityPathError as spe:
             return False, str(spe)
-        manifest_paths.append(str(rel_path).replace("\\", "/"))
+        manifest_paths.append(str(dest_rel).replace("\\", "/"))
 
     # Write installation manifest atomically
     manifest_data = {
@@ -717,6 +749,14 @@ def install_agent(
             force=force,
             dry_run=dry_run
         )
+    elif config["type"] == "plugin_bundle":
+        success, message = install_to_directory(
+            ROOT_DIR,
+            target_path,
+            force=force,
+            dry_run=dry_run,
+            plugin_bundle=True
+        )
     elif config["type"] == "file_copy":
         source_file = config["source"]
         if agent_key == "cursor" and target_path.suffix.lower() == ".mdc":
@@ -754,7 +794,7 @@ def uninstall_agent(
     target_path = custom_target if custom_target else config["default_path"]
     print(f"[UNINSTALLING] {config['name']} from {target_path}...")
 
-    if config["type"] == "directory_copy":
+    if config["type"] in ("directory_copy", "plugin_bundle"):
         success, message = uninstall_from_directory(
             target_path,
             dry_run=dry_run
@@ -778,7 +818,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="DevPilot Multi-Agent Safe Installer")
     parser.add_argument(
         "--agent",
-        choices=["antigravity", "claude-code", "gemini-cli", "cursor", "windsurf", "all"],
+        choices=["antigravity", "antigravity-plugin", "claude-code", "gemini-cli", "cursor", "windsurf", "all"],
         default="antigravity",
         help="Target AI coding agent (default: antigravity)"
     )
@@ -814,7 +854,11 @@ def main() -> int:
         print("[ERROR] --target-dir cannot be combined with --agent all. Please specify a single agent when providing a custom destination path.\n")
         return 1
 
-    agents_to_process = list(AGENT_TARGETS.keys()) if args.agent == "all" else [args.agent]
+    agents_to_process = (
+        [k for k in AGENT_TARGETS.keys() if k != "antigravity-plugin"]
+        if args.agent == "all"
+        else [args.agent]
+    )
     overall_success = True
 
     for agent in agents_to_process:

@@ -6,11 +6,11 @@ This guide details the scientific, hypothesis-driven methodology DevPilot uses t
 
 ## 1. The Scientific Debugging Lifecycle
 
-DevPilot never jumps straight to code alterations based on intuition. It applies a structured diagnostic sequence:
+DevPilot never jumps straight to code alterations based on intuition. It follows the canonical 9-step diagnostic and confirmation workflow (detailed in [`root-cause-analysis.md`](root-cause-analysis.md)):
 
 ```text
-1. Characterize Symptom ──► 2. Trace Execution Path ──► 3. Formulate Hypotheses
-                                                                  │
+1. Characterize Symptom ──► 2. Trace Execution & Flow ──► 3. Formulate & Rank Hypotheses
+                                                                    │
 6. Safe Fix (If Authorized) ◄── 5. Confirm Root Cause ◄── 4. Gather Disconfirming Evidence
            │
 7. Verify with Regression Test

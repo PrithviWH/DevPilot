@@ -1,6 +1,6 @@
 ---
 name: devpilot
-description: "Evidence-driven AI developer skill for repository discovery, architecture analysis, code review, hypothesis-driven debugging, security review, refactoring, and onboarding."
+description: "Use when analyzing unfamiliar repositories, mapping architecture, reviewing code or PRs, debugging root causes, auditing security, refactoring safely, or onboarding developers. Enforces evidence-based citations and read-only safety defaults."
 ---
 
 # DevPilot: Evidence-Driven Repository Engineering Skill
@@ -157,21 +157,21 @@ DevPilot organizes detailed instructions into modular reference documents. When 
 ### Workflow Runbooks & Guides
 | Workflow | Reference File | Purpose |
 | :--- | :--- | :--- |
-| **Repository Discovery & Architecture** | [`references/repository-analysis.md`](references/repository-analysis.md) | Tech stack detection, component boundaries, entry points, and architectural synthesis. |
+| **Repository Discovery & Mapping** | [`references/repository-intelligence.md`](references/repository-intelligence.md) | 10-point discovery: tech stack, entry points, routes, models, auth, and integrations. |
 | **Code Review** | [`references/code-review.md`](references/code-review.md) | Reviewing working-tree changes, PRs, cross-file impact analysis, and deduplication. |
-| **Bug Investigation & Debugging** | [`references/debugging.md`](references/debugging.md) | Scientific method: hypothesis generation, call-stack tracing, and diagnostic steps. |
+| **Bug Investigation & Debugging** | [`references/debugging.md`](references/debugging.md) | Scientific method: symptom characterization, diagnostic probes, and authorized fixes. |
 | **Security Review** | [`references/security-review.md`](references/security-review.md) | Scoped vulnerability review, OWASP categories, secret protection, and threat vectors. |
 | **Safe Refactoring** | [`references/refactoring.md`](references/refactoring.md) | Preserving observable behavior, characterization testing, and incremental steps. |
 | **Developer Onboarding** | [`references/onboarding.md`](references/onboarding.md) | Run/build/test command discovery, directory maps, and first contribution guides. |
 
 > [!NOTE] Reference File Resolution & Portability
-> All supporting reference runbooks (`references/*.md`), output examples (`examples/*.md`), and documentation (`docs/*.md`) reside within the installed DevPilot skill directory, adjacent to this `SKILL.md` file. When DevPilot is installed into an AI coding agent environment, inspect these files relative to this skill's installation directory.
+> All supporting reference runbooks (`references/*.md`) and output examples (`examples/*.md`) reside within the installed DevPilot skill directory, adjacent to this `SKILL.md` file. When DevPilot is installed into an AI coding agent environment, inspect these files relative to this skill's installation directory.
 
 ### Progressive Disclosure & Token Budgeting Strategy
 To prevent context saturation and preserve LLM attention fidelity, host agents must enforce **progressive disclosure**:
-- **Level 1 (Default):** At task start, load only this `SKILL.md` file (~3,800 tokens). It provides full routing, the 10-step lifecycle, safety constraints, finding schemas, and severity standards.
+- **Level 1 (Default):** At task start, load only this `SKILL.md` file (~4,100 tokens). It provides full routing, the 10-step lifecycle, safety constraints, finding schemas, and severity standards.
 - **Level 2 (On-Demand):** Consult exactly **one** specialized reference file from `references/` that directly corresponds to the active user task (e.g., read `references/root-cause-analysis.md` during debugging, or `references/security-review.md` during security auditing).
-- **Prohibited Monolithic Loading:** **Never inject all reference files simultaneously.** Loading all reference runbooks at once consumes ~22,000+ tokens and dilutes model attention across irrelevant domains. For detailed token budgets across context windows, see [`docs/context-profile.md`](docs/context-profile.md).
+- **Prohibited Monolithic Loading:** **Never inject all reference files simultaneously.** Loading all reference runbooks at once consumes ~19,000+ tokens and dilutes model attention across irrelevant domains. For detailed token budgets across context windows, see [`docs/context-profile.md`](docs/context-profile.md) in the DevPilot repository.
 
 ### Concrete Output Examples
 Refer to realistic example reports in `examples/`:

@@ -16,14 +16,20 @@ When installed as a standalone skill:
 - Supporting reference runbooks are located in `references/` relative to `SKILL.md`.
 - Antigravity uses progressive disclosure: skill descriptions are indexed, and full instructions/references are loaded on demand.
 
-### 2. Plugin Bundle
+### 2. Native Plugin Bundle (Antigravity Desktop App & IDE)
 If packaged as an Antigravity plugin:
-- `plugin.json` serves as the manifest marker declaring the plugin metadata.
-- Skills provided by the plugin reside in `skills/devpilot/SKILL.md`.
+- `plugin.json` serves as the manifest marker at the plugin root (`~/.gemini/config/plugins/devpilot/plugin.json` or `.agents/plugins/devpilot/plugin.json`).
+- Skills provided by the plugin reside in `skills/devpilot/SKILL.md` alongside `references/` and `examples/`.
 
-## Installation Command
+## Installation Commands
 
 ```bash
-# Automated safe installation via DevPilot installer
+# 1. Install as a Standalone Skill (~/.gemini/config/skills/devpilot/)
 python adapters/install.py --agent antigravity
+
+# 2. Or install as a Native Antigravity Plugin Bundle (~/.gemini/config/plugins/devpilot/)
+python adapters/install.py --agent antigravity-plugin
 ```
+
+> [!TIP] Zero-CLI Setup (Antigravity Desktop App / IDE)
+> No CLI setup is required to use DevPilot in Antigravity Desktop App or IDE. Simply copy `SKILL.md`, `references/`, and `examples/` into `.agents/skills/devpilot/` inside any project workspace (or into `~/.gemini/config/skills/devpilot/` globally), and Antigravity indexes it automatically.

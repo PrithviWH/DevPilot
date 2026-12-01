@@ -58,6 +58,10 @@ When proposing a refactoring initiative, present the plan before modifying any c
 ## 5. Risk & Compatibility Assessment
 - Downstream callers: 3 internal callers verified (`src/api/checkout.ts`, `src/api/subscriptions.ts`, `src/jobs/monthly_renewals.ts`).
 - Public API impact: None.
+
+## 6. Scope & Limitations Statement
+- **Inspected Scope:** Files analyzed and any unrelated callers omitted.
+- **Verification Limitations:** State whether existing tests were executed or only inspected statically.
 ```
 
 ---

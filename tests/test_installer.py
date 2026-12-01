@@ -600,6 +600,22 @@ class TestInstallerSafety(unittest.TestCase):
         self.assertEqual((dest / "test_marker.txt").read_text(encoding="utf-8"), "STATE_TO_RESTORE")
         self.assertTrue((dest / "SKILL.md").exists())
 
+    def test_32_installer_excludes_repo_and_adapter_bloat(self):
+        """Ensures skill installations copy only runtime skill files, not repo/dev/adapter files."""
+        collected = {str(p).replace("\\", "/") for p in collect_source_files(ROOT_DIR)}
+        self.assertIn("SKILL.md", collected)
+        self.assertIn("LICENSE", collected)
+        self.assertTrue(any(p.startswith("references/") for p in collected))
+        self.assertTrue(any(p.startswith("examples/") for p in collected))
+
+        for forbidden_prefix in ("adapters/", "tests/", "docs/", ".github/"):
+            self.assertFalse(
+                any(p.startswith(forbidden_prefix) for p in collected),
+                f"Collected files must not include '{forbidden_prefix}'"
+            )
+        for forbidden_file in ("PRD.md", "AGENTS.md", "CHANGELOG.md", "CONTRIBUTING.md", "README.md"):
+            self.assertNotIn(forbidden_file, collected)
+
 
 if __name__ == "__main__":
     unittest.main()

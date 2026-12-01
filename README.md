@@ -222,7 +222,6 @@ DevPilot/
 │   ├── context-aware-fixes.md       # Minimal surgical patch design & contract preservation
 │   ├── large-repository-handling.md # Monorepo workspaces, selective loading, zero external DBs
 │   ├── evidence-and-confidence.md   # Evidential grounding standards & citation grammar
-│   ├── repository-analysis.md       # Architecture & discovery methodology
 │   ├── code-review.md               # Review criteria & severity calibration
 │   ├── debugging.md                 # Hypothesis-driven debugging guide
 │   ├── security-review.md           # Scoped security analysis & secret handling

@@ -48,3 +48,6 @@ htmlcov/
 
 # DevPilot Backups
 .devpilot-backups/
+
+# Local AI planning scratch
+docs/superpowers/

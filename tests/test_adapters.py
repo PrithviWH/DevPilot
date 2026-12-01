@@ -77,12 +77,9 @@ class TestAgentAdapters(unittest.TestCase):
         self.assertTrue((REPO_ROOT / "adapters" / "antigravity" / "README.md").exists())
 
     def test_03_claude_code_adapter_schema(self):
-        """Verifies Claude Code adapter contains valid metadata and guidelines."""
+        """Verifies Claude Code adapter follows the SKILL.md standard without dead skill.json."""
         skill_json = REPO_ROOT / "adapters" / "claude-code" / "skill.json"
-        self.assertTrue(skill_json.exists(), "adapters/claude-code/skill.json must exist")
-        data = json.loads(skill_json.read_text(encoding="utf-8"))
-        self.assertEqual(data.get("name"), "devpilot")
-        self.assertIn("version", data)
+        self.assertFalse(skill_json.exists(), "dead adapters/claude-code/skill.json must not exist")
         self.assertTrue((REPO_ROOT / "adapters" / "claude-code" / "CLAUDE.md").exists())
         self.assertTrue((REPO_ROOT / "adapters" / "claude-code" / "README.md").exists())
 
@@ -286,7 +283,7 @@ class TestAgentAdapters(unittest.TestCase):
         skill_md = (installed_dest / "SKILL.md").read_text(encoding="utf-8")
         
         expected_references = [
-            "references/repository-analysis.md",
+            "references/repository-intelligence.md",
             "references/code-review.md",
             "references/debugging.md",
             "references/security-review.md",
@@ -381,6 +378,20 @@ class TestAgentAdapters(unittest.TestCase):
         remaining = cursor_target.read_text(encoding="utf-8")
         self.assertNotIn(BEGIN_MARKER, remaining)
         self.assertIn("# USER RULE 1", remaining)
+
+    def test_22_antigravity_plugin_bundle_install_and_uninstall(self):
+        """Verifies Antigravity Plugin Bundle assembles valid plugin.json + skills/devpilot/ tree."""
+        plugin_target = self.test_root / "ag_plugin" / "devpilot"
+        ok = install_agent("antigravity-plugin", custom_target=plugin_target)
+        self.assertTrue(ok)
+        self.assertTrue((plugin_target / "plugin.json").is_file())
+        self.assertTrue((plugin_target / "skills" / "devpilot" / "SKILL.md").is_file())
+        self.assertTrue((plugin_target / "skills" / "devpilot" / "references" / "code-review.md").is_file())
+        self.assertFalse((plugin_target / "PRD.md").exists())
+
+        ok_un = uninstall_agent("antigravity-plugin", custom_target=plugin_target)
+        self.assertTrue(ok_un)
+        self.assertFalse(plugin_target.exists())
 
 
 if __name__ == "__main__":

@@ -14,10 +14,10 @@
 | Agent Target | Interface Mode | CLI Binary in PATH | Auth Status | Benchmark Status | Execution Policy |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Claude Code** | Headless CLI (`claude -p`) | YES (`v2.1.319`) | Unauthenticated (`loggedIn: false`) | **NOT RUN** | Requires user login & `--authorize-external-execution` |
-| **Gemini CLI** | Headless CLI (`gemini -p`) | YES (`v0.55.1`) | Local OAuth credentials found | **NOT RUN** | Requires explicit user authorization (`--authorize-external-execution`) |
+| **Gemini CLI** | Headless CLI (`gemini -p`) | YES (`v0.71.1`) | Unauthenticated (`GEMINI_API_KEY` not set) | **NOT RUN** | Requires `GEMINI_API_KEY` & `--authorize-external-execution` |
 | **Cursor IDE** | Interactive Desktop IDE | NO | N/A | **NOT RUN** | Evaluated via manual transcript intake with `.cursorrules` / `devpilot.mdc` |
 | **Windsurf IDE**| Interactive Desktop IDE | NO | N/A | **NOT RUN** | Evaluated via manual transcript intake with `.windsurfrules` / `devpilot.md` |
-| **Antigravity** | Agentic IDE/CLI | NO | N/A | **NOT RUN** | Evaluated via session transcript intake with native `SKILL.md` |
+| **Antigravity** | Agentic IDE / Desktop App | YES (`1.5.13`) | Interactive App Session | **NOT RUN** | Evaluated via manual session transcript intake with native `SKILL.md` / plugin bundle |
 
 ---
 

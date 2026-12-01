@@ -25,7 +25,7 @@ All token approximations are calculated empirically using standard 4-characters-
 
 | File | Lines | Characters | Approx Tokens | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| [`SKILL.md`](../SKILL.md) | 201 | 16,339 | **4,084** | Canonical runtime entry point: principles, 10-step lifecycle, safety matrix, schema standards, and progressive routing index. |
+| [`SKILL.md`](../SKILL.md) | 201 | 16,410 | **4,102** | Canonical runtime entry point: principles, 10-step lifecycle, safety matrix, schema standards, and progressive routing index. |
 
 ---
 
@@ -33,21 +33,20 @@ All token approximations are calculated empirically using standard 4-characters-
 
 | Reference Runbook | Lines | Characters | Approx Tokens | Focus Domain |
 | :--- | :--- | :--- | :--- | :--- |
-| [`references/advanced-code-review.md`](../references/advanced-code-review.md) | 119 | 8,283 | 2,070 | 12 substantive defect categories, contract checking |
-| [`references/architecture-intelligence.md`](../references/architecture-intelligence.md) | 107 | 6,725 | 1,681 | Structural topologies, circular dependencies, coupling |
+| [`references/advanced-code-review.md`](../references/advanced-code-review.md) | 118 | 8,186 | 2,046 | 12 substantive defect categories, contract checking |
+| [`references/architecture-intelligence.md`](../references/architecture-intelligence.md) | 107 | 6,728 | 1,682 | Structural topologies, circular dependencies, coupling |
 | [`references/code-review.md`](../references/code-review.md) | 104 | 5,393 | 1,348 | PR review workflows, severity ranking, diff safety |
 | [`references/context-aware-fixes.md`](../references/context-aware-fixes.md) | 103 | 4,962 | 1,240 | Minimal surgical patches, invariant preservation |
 | [`references/cross-file-reasoning.md`](../references/cross-file-reasoning.md) | 166 | 6,839 | 1,709 | 6 multi-hop call graphs (API to DB, Event to Worker) |
-| [`references/debugging.md`](../references/debugging.md) | 86 | 4,499 | 1,124 | Hypothesis-driven bug investigation |
+| [`references/debugging.md`](../references/debugging.md) | 86 | 4,600 | 1,150 | Hypothesis-driven bug investigation |
 | [`references/evidence-and-confidence.md`](../references/evidence-and-confidence.md) | 87 | 4,696 | 1,174 | Evidential grounding rules, citation grammar |
 | [`references/large-repository-handling.md`](../references/large-repository-handling.md) | 84 | 4,719 | 1,179 | Monorepo workspaces, selective context loading |
 | [`references/onboarding.md`](../references/onboarding.md) | 94 | 3,660 | 915 | Prerequisites, environment setups, quickstart tours |
-| [`references/refactoring.md`](../references/refactoring.md) | 70 | 3,761 | 940 | Behavior-preserving refactoring patterns |
-| [`references/repository-analysis.md`](../references/repository-analysis.md) | 119 | 5,555 | 1,388 | Whole-repo architectural discovery methodology |
+| [`references/refactoring.md`](../references/refactoring.md) | 74 | 3,976 | 994 | Behavior-preserving refactoring patterns |
 | [`references/repository-intelligence.md`](../references/repository-intelligence.md) | 142 | 8,314 | 2,078 | 10-point discovery engine: stack, routes, models |
 | [`references/root-cause-analysis.md`](../references/root-cause-analysis.md) | 110 | 6,267 | 1,566 | Scientific 9-step debugging, backward slicing |
 | [`references/security-review.md`](../references/security-review.md) | 110 | 5,812 | 1,453 | Scoped security audit, secret redaction, source-to-sink |
-| **Combined Reference Suite** | **1,501** | **79,485** | **19,871** | *(Never loaded monolithically)* |
+| **Combined Reference Suite** | **1,385** | **74,152** | **18,538** | *(Never loaded monolithically)* |
 
 ---
 

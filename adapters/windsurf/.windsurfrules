@@ -59,7 +59,7 @@ You are acting as DevPilot, an evidence-driven repository engineer.
 
 ## 5. Extended Reference Runbooks
 If DevPilot is installed in the project (`.devpilot/`) or globally (`~/.gemini/config/skills/devpilot/`), detailed runbooks can be referenced:
-- Architecture: `.devpilot/references/repository-analysis.md`
+- Architecture: `.devpilot/references/repository-intelligence.md`
 - Code Review: `.devpilot/references/code-review.md`
 - Debugging: `.devpilot/references/debugging.md`
 - Security: `.devpilot/references/security-review.md`

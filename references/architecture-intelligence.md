@@ -34,7 +34,7 @@ DevPilot actively inspects codebases for structural defects:
 ### B. Excessive Coupling & Leaky Abstractions
 - **Pattern:** Higher-level layers bypass intermediate abstractions and access lower-level internals directly.
 - **Evidence:** An HTTP Controller importing a database driver and executing raw SQL queries directly, bypassing the domain service and repository layers.
-- **Consequence:** Business rules scattered across transport layers; невозможно test business logic in isolation.
+- **Consequence:** Business rules scattered across transport layers; impossible to test business logic in isolation.
 - **Remediation:** Enforce architectural boundaries by encapsulating database interactions in repository classes.
 
 ### C. Duplicated Responsibilities

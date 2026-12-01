@@ -27,8 +27,11 @@ DevPilot provides a secure, cross-platform installer script in `adapters/install
 git clone https://github.com/PrithviWH/DevPilot.git
 cd DevPilot
 
-# 1. Install for Google Antigravity (global skill)
+# 1. Install for Google Antigravity (global standalone skill)
 python adapters/install.py --agent antigravity
+
+# Or install as a native Antigravity Plugin Bundle (~/.gemini/config/plugins/devpilot/)
+python adapters/install.py --agent antigravity-plugin
 
 # 2. Install for Claude Code (global skill)
 python adapters/install.py --agent claude-code
@@ -67,12 +70,13 @@ python adapters/install.py --agent all
 
 ## 3. Manual Agent-Specific Installation Instructions
 
-### Target A: Google Antigravity
-*Supported on Antigravity v1.0+ / Antigravity 2.0*
+### Target A: Google Antigravity (Desktop App & IDE)
+*Supported on Antigravity v1.0+ / Antigravity 2.0 (No CLI setup required)*
 
-Antigravity automatically discovers skills located in the user skills directory or workspace `.agents/skills/` directory.
+Antigravity Desktop App and Antigravity IDE automatically discover skills in `~/.gemini/config/skills/devpilot/` (global) or `.agents/skills/devpilot/` (per-workspace), as well as plugin bundles in `~/.gemini/config/plugins/devpilot/`.
 
 #### Option 1: Global Installation (Available across all workspaces)
+Copy `SKILL.md`, `references/`, `examples/`, and `LICENSE` into `~/.gemini/config/skills/devpilot/` (or run `python adapters/install.py --agent antigravity`):
 ```bash
 # Windows (PowerShell)
 $targetDir = "$env:USERPROFILE\.gemini\config\skills\devpilot"

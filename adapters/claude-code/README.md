@@ -16,7 +16,7 @@ When installed via directory copy:
 - Reference guides reside in `references/` relative to `SKILL.md`.
 
 > [!NOTE]
-> Claude Code reads `SKILL.md` with YAML frontmatter. `skill.json` is a repository metadata descriptor and is neither required nor ingested by Claude Code.
+> Claude Code natively reads `SKILL.md` with YAML frontmatter (`name:` and `description:`). No separate `skill.json` manifest is used or required.
 
 ### 2. Project Guidelines (`CLAUDE.md`)
 To enforce DevPilot guidelines in a repository for Claude Code, copy or merge the rules from `CLAUDE.md` into your repository's root `CLAUDE.md`.

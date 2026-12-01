@@ -67,7 +67,7 @@ DevPilot strictly separates **installer/syntactic compatibility** from **empiric
 - **Skill Discovery Behavior:**
   - Claude Code natively indexes skills adhering to the Agent Skills open standard in `.claude/skills/` and global skill folders.
 - **Format Verification:**
-  - Official Anthropic documentation confirms that Claude Code reads **only** `SKILL.md` (with YAML frontmatter `name:` and `description:`). Claude Code does **not** read `skill.json`. `adapters/claude-code/skill.json` is retained in the DevPilot repository for repository metadata and test suite tracking, but is not installed or ingested by Claude Code.
+  - Official Anthropic documentation confirms that Claude Code reads **only** `SKILL.md` (with YAML frontmatter `name:` and `description:`). Claude Code does **not** use a `skill.json` file.
 - **Reference Support:**
   - Supporting runbooks in `references/` resolve relative to the skill directory.
 - **Known Limitations:**

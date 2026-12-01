@@ -104,3 +104,11 @@ Step 6: Run Full Test Suite ◄── Step 5: Compose in Calculator ◄── St
    npm test tests/integration/checkout-flow.test.ts
    ```
 3. Inspect `git diff` to ensure zero unintended changes outside the refactoring scope.
+
+---
+
+## 7. Scope & Limitations Statement
+
+- **Inspected Files:** `src/domain/order/order-calculator.ts`, `tests/unit/order-calculator.test.ts`, and internal callers in `src/routes/order.routes.ts`.
+- **Excluded Areas:** Downstream billing webhooks and async invoice PDF rendering were not inspected.
+- **Verification Limitations:** Complexity counts and extraction boundaries are derived from static code inspection; characterization tests have not yet been executed against a live database.

@@ -118,3 +118,10 @@ nexus-commerce/
 
 - **Kafka Dependency:** For local development, Kafka event publishing defaults to an in-memory mock if `KAFKA_BROKERS` is omitted in `.env`, allowing you to develop without running a full Kafka broker cluster locally.
 - **Node Version:** Ensure Node.js is at least v20.12.0; earlier versions will fail during cryptographic token generation due to missing WebCrypto APIs.
+
+---
+
+## 9. Scope & Limitations Statement
+
+- **Inspected Files:** `package.json`, `.nvmrc`, `docker-compose.yml`, `.env.example`, `prisma/schema.prisma`, and top-level `src/` modules.
+- **Verification Limitations:** Setup commands and developer workflows were extracted statically from repository manifests and have not been executed end-to-end in a fresh container during this inspection.
