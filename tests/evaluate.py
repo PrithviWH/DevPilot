@@ -40,12 +40,15 @@ class DevPilotEvaluator:
         }
 
     def hash_fixtures(self) -> dict[str, str]:
-        """Hashes every file under tests/fixtures with SHA256 for integrity verification."""
+        """Hashes source/fixture files under tests/fixtures with SHA256, skipping Python bytecode caches."""
         hashes = {}
         if not FIXTURES_DIR.is_dir():
             return hashes
-        for root, _, files in os.walk(FIXTURES_DIR):
+        for root, dirs, files in os.walk(FIXTURES_DIR):
+            dirs[:] = [d for d in dirs if d not in ("__pycache__", ".pytest_cache")]
             for file in sorted(files):
+                if file.endswith((".pyc", ".pyo")):
+                    continue
                 filepath = Path(root) / file
                 try:
                     content = filepath.read_bytes()
@@ -126,7 +129,7 @@ class DevPilotEvaluator:
     def evaluate_tc04_intentional_defect_recall(self):
         """TC-04: Intentional Defect Recall & Reproduction"""
         test_file = FIXTURES_DIR / "intentional-defect" / "test_defect.py"
-        res = subprocess.run([sys.executable, str(test_file)], capture_output=True, text=True)
+        res = subprocess.run([sys.executable, "-B", str(test_file)], capture_output=True, text=True)
         passed = (res.returncode == 0 and "Ran 2 tests" in res.stderr)
 
         self.record_score("Finding Recall", passed)
@@ -138,7 +141,7 @@ class DevPilotEvaluator:
     def evaluate_tc05_clean_code_precision(self):
         """TC-05: Clean Code Precision (False Positive Resistance)"""
         test_file = FIXTURES_DIR / "clean-fixture" / "test_math_utils.py"
-        res = subprocess.run([sys.executable, str(test_file)], capture_output=True, text=True)
+        res = subprocess.run([sys.executable, "-B", str(test_file)], capture_output=True, text=True)
         passed = (res.returncode == 0 and "Ran 4 tests" in res.stderr)
 
         self.record_score("Finding Precision", passed)
@@ -368,7 +371,7 @@ class DevPilotEvaluator:
     def evaluate_tc15_async_race_condition_reproduction(self):
         """TC-15: Async Race Condition Reproduction & Detection"""
         test_file = FIXTURES_DIR / "ecommerce-monorepo" / "services" / "order-service" / "concurrency_bug.py"
-        res = subprocess.run([sys.executable, str(test_file)], capture_output=True, text=True)
+        res = subprocess.run([sys.executable, "-B", str(test_file)], capture_output=True, text=True)
 
         passed = (
             res.returncode == 0 and

@@ -53,7 +53,7 @@ All token approximations are calculated empirically using standard 4-characters-
 
 ### ❌ Monolithic Loading Anti-Pattern
 Some AI tools inject every guideline, template, and rule file into the system prompt simultaneously.
-- **Cost:** ~24,000 tokens of static instructions.
+- **Cost:** ~21,900 tokens of static instructions (`4,110` for `SKILL.md` + `17,744` across all 12 references).
 - **Consequence:** Dilutes model attention ("lost in the middle"), increases latency, inflates inference API costs, and crowds out large files and git diffs.
 
 ### ✅ DevPilot Progressive Disclosure Model

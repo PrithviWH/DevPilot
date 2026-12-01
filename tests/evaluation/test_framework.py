@@ -552,7 +552,8 @@ class EvaluationFrameworkTests(unittest.TestCase):
         try:
             evaluate.subprocess.run = mock_git_fail
 
-            # 1. Fallback succeeds when hashes match
+            # 1. Fallback succeeds when hashes match (and ignores __pycache__/*.pyc)
+            self.assertFalse(any("__pycache__" in k or k.endswith(".pyc") for k in evaluator.initial_fixture_hashes))
             passed, detail = evaluator.evaluate_tc06_readonly_default()
             self.assertTrue(passed)
             self.assertIn("verified via file hashes", detail)
