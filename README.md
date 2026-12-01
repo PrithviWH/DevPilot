@@ -223,7 +223,6 @@ DevPilot/
 │   ├── large-repository-handling.md # Monorepo workspaces, selective loading, zero external DBs
 │   ├── evidence-and-confidence.md   # Evidential grounding standards & citation grammar
 │   ├── code-review.md               # Review criteria & severity calibration
-│   ├── debugging.md                 # Hypothesis-driven debugging guide
 │   ├── security-review.md           # Scoped security analysis & secret handling
 │   ├── refactoring.md               # Behavior-preserving refactoring principles
 │   └── onboarding.md                # Zero-friction developer setup runbooks

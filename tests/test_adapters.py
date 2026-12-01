@@ -285,7 +285,7 @@ class TestAgentAdapters(unittest.TestCase):
         expected_references = [
             "references/repository-intelligence.md",
             "references/code-review.md",
-            "references/debugging.md",
+            "references/root-cause-analysis.md",
             "references/security-review.md",
             "references/refactoring.md",
             "references/onboarding.md"

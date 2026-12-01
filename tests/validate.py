@@ -87,7 +87,6 @@ def check_required_files():
         "SECURITY.md",
         "CHANGELOG.md",
         "references/code-review.md",
-        "references/debugging.md",
         "references/security-review.md",
         "references/refactoring.md",
         "references/onboarding.md",

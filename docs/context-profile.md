@@ -25,7 +25,7 @@ All token approximations are calculated empirically using standard 4-characters-
 
 | File | Lines | Characters | Approx Tokens | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| [`SKILL.md`](../SKILL.md) | 201 | 16,410 | **4,102** | Canonical runtime entry point: principles, 10-step lifecycle, safety matrix, schema standards, and progressive routing index. |
+| [`SKILL.md`](../SKILL.md) | 201 | 16,442 | **4,110** | Canonical runtime entry point: principles, 10-step lifecycle, safety matrix, schema standards, and progressive routing index. |
 
 ---
 
@@ -38,15 +38,14 @@ All token approximations are calculated empirically using standard 4-characters-
 | [`references/code-review.md`](../references/code-review.md) | 104 | 5,393 | 1,348 | PR review workflows, severity ranking, diff safety |
 | [`references/context-aware-fixes.md`](../references/context-aware-fixes.md) | 103 | 4,962 | 1,240 | Minimal surgical patches, invariant preservation |
 | [`references/cross-file-reasoning.md`](../references/cross-file-reasoning.md) | 166 | 6,839 | 1,709 | 6 multi-hop call graphs (API to DB, Event to Worker) |
-| [`references/debugging.md`](../references/debugging.md) | 86 | 4,600 | 1,150 | Hypothesis-driven bug investigation |
 | [`references/evidence-and-confidence.md`](../references/evidence-and-confidence.md) | 87 | 4,696 | 1,174 | Evidential grounding rules, citation grammar |
 | [`references/large-repository-handling.md`](../references/large-repository-handling.md) | 84 | 4,719 | 1,179 | Monorepo workspaces, selective context loading |
 | [`references/onboarding.md`](../references/onboarding.md) | 94 | 3,660 | 915 | Prerequisites, environment setups, quickstart tours |
 | [`references/refactoring.md`](../references/refactoring.md) | 74 | 3,976 | 994 | Behavior-preserving refactoring patterns |
 | [`references/repository-intelligence.md`](../references/repository-intelligence.md) | 142 | 8,314 | 2,078 | 10-point discovery engine: stack, routes, models |
-| [`references/root-cause-analysis.md`](../references/root-cause-analysis.md) | 110 | 6,267 | 1,566 | Scientific 9-step debugging, backward slicing |
+| [`references/root-cause-analysis.md`](../references/root-cause-analysis.md) | 137 | 7,692 | 1,923 | Scientific 9-step debugging, backward slicing, probes |
 | [`references/security-review.md`](../references/security-review.md) | 110 | 5,812 | 1,453 | Scoped security audit, secret redaction, source-to-sink |
-| **Combined Reference Suite** | **1,385** | **74,152** | **18,538** | *(Never loaded monolithically)* |
+| **Combined Reference Suite** | **1,326** | **70,977** | **17,744** | *(Never loaded monolithically)* |
 
 ---
 

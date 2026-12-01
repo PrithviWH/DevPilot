@@ -108,3 +108,30 @@ When tracing bugs backwards:
 4. **Step 3 (Repository Query):** Inspect `repo.get_account_by_id()`: `SELECT * FROM accounts LEFT JOIN subscriptions ...`.
 5. **Step 4 (Database Schema):** Accounts created prior to 2025 have no row in `subscriptions`. `account.subscription` is naturally `None` for legacy accounts.
 6. **Root Cause Confirmed:** Code assumes all accounts have active subscriptions and omits null safety for legacy accounts.
+
+---
+
+## 4. Candidate Hypothesis Format & Diagnostic Probes
+
+When presenting competing hypotheses before a root cause is confirmed:
+
+```markdown
+### Candidate Hypotheses
+
+1. **Hypothesis A (Rank 1 - High Likelihood):**
+   - *Description:* Race condition between session validation and token refresh.
+   - *Evidence For:* Token check at `src/auth/token.ts:52` does not hold a mutex while awaiting asynchronous storage write.
+   - *Evidence Against:* Issue only reported on distributed setups, single-node tests pass.
+   - *Validation Step:* Check if requests arriving within 10ms with identical refresh tokens produce 401s.
+```
+
+### Proposing Diagnostic Steps
+When static inspection alone cannot confirm the root cause:
+- Propose the **smallest, safest diagnostic probe** (e.g., targeted boundary logging, verbose unit test `pytest tests/test_auth.py -k test_refresh_race -vv`, or a non-destructive dry-run command).
+- Never propose invasive or destructive diagnostic actions (dropping tables, deleting lockfiles, or unverified cleanup scripts).
+
+### Authorized Fix Guardrails
+When the developer explicitly authorizes applying a fix:
+1. Edit only the lines needed to resolve the confirmed root cause (preserve public contracts and signatures).
+2. Inspect `git diff` to verify no unintended changes were introduced.
+3. Add a regression test that fails before the fix and passes after, and report exact test execution outcomes.
