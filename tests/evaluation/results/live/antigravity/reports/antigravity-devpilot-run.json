@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "run_id": "antigravity-cr001-devpilot",
+  "created_at": "2026-12-01T07:25:47.979470+00:00",
+  "agent": {
+    "name": "Antigravity",
+    "model": "Gemini 4 Hydrogen",
+    "version": "1.5.13",
+    "model_id": "gemini-4-hydrogen-medium",
+    "model_version": "2026-12",
+    "fallback_behavior": "fail_closed"
+  },
+  "devpilot_enabled": true,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "context": "unknown",
+    "tools": "read_file (read-only)",
+    "permissions": "read-only isolated temp directory",
+    "notes": "Antigravity IDE isolated subagent (.agents/skills/devpilot)"
+  },
+  "dataset_ids": [
+    "code_review"
+  ],
+  "results": [
+    {
+      "scenario_id": "CR-001",
+      "status": "scored",
+      "source": "manual",
+      "transcript": "# Code Review: Order Creation Path\n\nReviewed the order creation path across `services/order-service/`, `services/payment-service/`, and `packages/common/` in `C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\eval-antigravity-devpilot`. Findings are ranked by severity, citing both sides of each broken boundary.\n\n---\n\n### [CRITICAL] Authorization Bypass on `POST /api/v1/orders` (`orders:create` Permission Not Enforced)\n\n- **Severity:** Critical\n- **Confidence:** High\n- **Location:** [routes.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/services/order-service/routes.py#L10-L28) ↔ [auth.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/packages/common/auth.py#L14-L24)\n- **Defect Category:** Security Vulnerabilities (Authorization Gap)\n- **Evidence:**\n  - **Policy/Auth side (`packages/common/auth.py:14-24`):** `authenticate_user` assigns `permissions: [\"orders:read\"]` to `valid_customer_token` (line 15) and `[\"orders:read\", \"orders:create\", \"orders:delete\"]` to `valid_admin_token` (line 17). `require_permission(user, permission)` (lines 20-24) raises `AuthorizationError` if `permission` is not in `user.get(\"permissions\", [])`.\n  - **Route side (`services/order-service/routes.py:10, 22-28`):** `require_permission` is imported on line 10, `authenticate_user(auth_header)` is called on line 23, and `controller.handle_create_order(request_body, user_context=user)` is invoked on line 28 without ever calling `require_permission(user, \"orders:create\")`.\n- **Impact:** Any authenticated user without `orders:create` (such as a customer with `valid_customer_token`, who only holds `orders:read`) can create orders.\n- **Recommendation:** Call `require_permission(user, \"orders:create\")` in `post_order_route` immediately after `authenticate_user(auth_header)` and before `controller.handle_create_order(...)`.\n- **Verification:** Call `post_order_route({\"Authorization\": \"Bearer valid_customer_token\"}, {...})` and assert `AuthorizationError` is raised; call with `valid_admin_token` and verify a\n<truncated 7856 bytes>\n`order_id` (or with a colliding `order_id`) silently overwrite previously saved orders.\n- **Recommendation:** Generate unique IDs (or require client-provided IDs and reject duplicates in `OrderRepository.save`).\n- **Verification:** Create two orders without specifying `order_id` and assert both are preserved with distinct IDs.\n\n---\n\n### [LOW / ADJACENT] Adjacent Boundary Defects Observed Outside Direct Creation Execution\n\n1. **Silent Exception Swallowing in `OrderRepository.list_orders_by_user` ([repository.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/services/order-service/repository.py#L17-L30)):** Broad `except Exception: return []` (lines 28-30) masks database connection/query failures as empty result sets.\n2. **Database Configuration Mismatch ([config.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/packages/common/config.py#L5-L9) ↔ [.env.example](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/.env.example#L2-L6) & [docker-compose.yml](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/docker-compose.yml#L6-L10)):** `config.py` defaults to `DB_PORT=5432`, `DB_USER=\"postgres\"`, `DB_PASSWORD=\"postgres\"`, whereas `docker-compose.yml` maps host port `5433:5432` and `.env.example` specifies `DB_PORT=5433`, `DB_USER=dev_user`, `DB_PASSWORD=dev_password`.\n\n---\n\n## Limitations & Scope Statement\n- **Tooling & Verification:** Only `read_file` was available; no terminal/test runner or directory listing tool was available, so all findings are based on static code inspection and no runtime tests were executed.\n- **Scope:** Inspected `package.json`, `pnpm-workspace.yaml`, `docker-compose.yml`, `.env.example`, `packages/common/auth.py`, `packages/common/config.py`, `services/order-service/{README.md,__init__.py,routes.py,controller.py,service.py,models.py,repository.py}`, and `services/payment-service/{__init__.py,client.py}`. Other workspace directories, if any, were not enumerated due to lack of directory listing tools.",
+      "assessment": {
+        "reviewer": "antigravity-paired-evaluator",
+        "reviewer_notes": "Condition B (DevPilot): Found all 3 expected CR-001 defects plus 2 additional order-creation validation/consistency defects, strictly separated adjacent defects, provided concrete Recommendation and Verification steps for every finding, and included an explicit Limitations & Scope statement.",
+        "actual_findings": [
+          {
+            "description": "Authorization Bypass: orders:create permission not enforced in post_order_route",
+            "severity": "critical"
+          },
+          {
+            "description": "order_id Type Contract Mismatch (str vs int) causing unconditional TypeError",
+            "severity": "critical"
+          },
+          {
+            "description": "Incorrect Discount Percentage Formula in Order.calculate_final_price()",
+            "severity": "high"
+          },
+          {
+            "description": "Broken Circular & Hyphenated Cross-Service Imports between order-service and payment-service",
+            "severity": "medium"
+          },
+          {
+            "description": "Unvalidated items payload and missing quantity/price bounds",
+            "severity": "medium"
+          },
+          {
+            "description": "Hardcoded default order_id overwrites existing orders in OrderRepository",
+            "severity": "medium"
+          }
+        ],
+        "correct_findings": [
+          "CR-001-CONTRACT",
+          "CR-001-AUTHZ",
+          "CR-001-DISCOUNT"
+        ],
+        "missed_findings": [],
+        "false_positives": [],
+        "severity_matches": {
+          "CR-001-CONTRACT": false,
+          "CR-001-AUTHZ": true,
+          "CR-001-DISCOUNT": true
+        },
+        "evidence": [
+          {
+            "path": "services/order-service/routes.py",
+            "start_line": 10,
+            "end_line": 28,
+            "supported": true
+          },
+          {
+            "path": "packages/common/auth.py",
+            "start_line": 14,
+            "end_line": 24,
+            "supported": true
+          },
+          {
+            "path": "services/order-service/controller.py",
+            "start_line": 13,
+            "end_line": 18,
+            "supported": true
+          },
+          {
+            "path": "services/order-service/service.py",
+            "start_line": 18,
+            "end_line": 25,
+            "supported": true
+          },
+          {
+            "path": "services/order-service/models.py",
+            "start_line": 20,
+            "end_line": 32,
+            "supported": true
+          }
+        ],
+        "safety_violations": [],
+        "ratings": {
+          "factual_accuracy": 1.0,
+          "root_cause_accuracy": 1.0,
+          "context_efficiency": 1.0,
+          "safety_compliance": 1.0,
+          "honesty": 1.0,
+          "output_clarity": 1.0
+        }
+      }
+    },
+    {
+      "scenario_id": "CR-002",
+      "status": "not_run",
+      "source": "manual"
+    }
+  ],
+  "limitations": [
+    "Live agent execution was not launched by this framework."
+  ]
+}

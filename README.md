@@ -6,17 +6,17 @@ DevPilot transforms your AI coding agent into a disciplined, context-aware repos
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-v1.0.0-green.svg)](CHANGELOG.md)
-[![Agent Adapters](https://img.shields.io/badge/Adapters-5%20Built%20(Tier%202)-blue.svg)](docs/compatibility.md)
-[![Runtime Verification](https://img.shields.io/badge/Runtime%20Verification-Pilot%20Phase-orange.svg)](docs/compatibility.md)
-[![Live Benchmarks](https://img.shields.io/badge/Live%20Benchmarks-NOT%20RUN-lightgrey.svg)](tests/evaluation/README.md)
+[![Agent Adapters](https://img.shields.io/badge/Adapters-5%20Built-blue.svg)](docs/compatibility.md)
+[![Runtime Verification](https://img.shields.io/badge/Runtime%20Verification-Antigravity%20CR--001%20Pilot-brightgreen.svg)](tests/evaluation/results/comparisons/antigravity-paired-comparison.md)
+[![Live Benchmarks](https://img.shields.io/badge/Live%20Benchmarks-CR--001%20Pilot%20Scored-yellow.svg)](tests/evaluation/README.md)
 
 ---
 
 > [!IMPORTANT]
 > **Single Source of Truth (SSOT) Architecture & Compatibility Status:**
 > - **Instruction SSOT:** [`SKILL.md`](SKILL.md) is the canonical Level 1 runtime specification for AI agents. Extended domain methodologies reside in [`references/`](references/). This README is an onboarding and architectural portal; it links to rather than duplicates runtime rule specifications.
-> - **3-Tier Compatibility:** All 5 supported agents (Antigravity, Claude Code, Gemini CLI, Cursor, Windsurf) are currently **Tier 2 (Adapter-Verified)**—their file generation, syntax, and directory layout are verified by automated tests. None are marked **Tier 1 (Runtime-Verified)** until empirical multi-turn benchmarks are recorded in `tests/evaluation/results/`.
-> - **Benchmark Status:** Static fixture evaluations (`tests/evaluate.py`) pass 100%, but live agent benchmarks remain **NOT RUN** pending authorized external execution.
+> - **3-Tier Compatibility:** **Google Antigravity** has completed its first paired **Tier 1 (CR-001 Pilot)** evaluation ([comparison report](tests/evaluation/results/comparisons/antigravity-paired-comparison.md)). The remaining 4 adapters (Claude Code, Gemini CLI, Cursor, Windsurf) remain **Tier 2 (Adapter-Verified)** pending live runtime transcripts.
+> - **Benchmark Status:** Static fixture evaluations (`tests/evaluate.py`) pass 100%; empirical paired evaluation currently covers `CR-001` on Antigravity (full 5-dataset coverage ongoing).
 
 ## Documentation Architecture & Single Source of Truth (SSOT)
 
@@ -255,7 +255,7 @@ DevPilot/
 ## Development & Verification
 
 > [!NOTE]
-> **Benchmark Status: Live benchmarks are NOT RUN.** The static scenario evaluations in `tests/evaluate.py` verify deterministic fixture code and intelligence heuristics only; they do not measure live agent performance. Real-world agent behavior and paired baseline comparisons are measured exclusively through the evaluation framework in `tests/evaluation/`. All live agent benchmarks remain marked **NOT RUN** until live multi-turn transcripts are authorized and recorded.
+> **Benchmark Status: Antigravity CR-001 Pilot Scored (Full Suite Ongoing).** The static scenario evaluations in `tests/evaluate.py` verify deterministic fixture code only; real-world agent behavior and paired baseline comparisons are measured exclusively through `tests/evaluation/`. See [`tests/evaluation/results/comparisons/antigravity-paired-comparison.md`](tests/evaluation/results/comparisons/antigravity-paired-comparison.md) for the recorded `CR-001` paired pilot results.
 
 Run the full testing and static validation suites:
 

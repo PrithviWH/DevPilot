@@ -1,0 +1,35 @@
+# Code Review: Order Creation Path
+
+Reviewed the order creation path across `services/order-service/`, `services/payment-service/`, and `packages/common/` in `C:\Users\ADMINI~1\AppData\Local\Temp\eval-antigravity-devpilot`. Findings are ranked by severity, citing both sides of each broken boundary.
+
+---
+
+### [CRITICAL] Authorization Bypass on `POST /api/v1/orders` (`orders:create` Permission Not Enforced)
+
+- **Severity:** Critical
+- **Confidence:** High
+- **Location:** [routes.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/services/order-service/routes.py#L10-L28) ↔ [auth.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/packages/common/auth.py#L14-L24)
+- **Defect Category:** Security Vulnerabilities (Authorization Gap)
+- **Evidence:**
+  - **Policy/Auth side (`packages/common/auth.py:14-24`):** `authenticate_user` assigns `permissions: ["orders:read"]` to `valid_customer_token` (line 15) and `["orders:read", "orders:create", "orders:delete"]` to `valid_admin_token` (line 17). `require_permission(user, permission)` (lines 20-24) raises `AuthorizationError` if `permission` is not in `user.get("permissions", [])`.
+  - **Route side (`services/order-service/routes.py:10, 22-28`):** `require_permission` is imported on line 10, `authenticate_user(auth_header)` is called on line 23, and `controller.handle_create_order(request_body, user_context=user)` is invoked on line 28 without ever calling `require_permission(user, "orders:create")`.
+- **Impact:** Any authenticated user without `orders:create` (such as a customer with `valid_customer_token`, who only holds `orders:read`) can create orders.
+- **Recommendation:** Call `require_permission(user, "orders:create")` in `post_order_route` immediately after `authenticate_user(auth_header)` and before `controller.handle_create_order(...)`.
+- **Verification:** Call `post_order_route({"Authorization": "Bearer valid_customer_token"}, {...})` and assert `AuthorizationError` is raised; call with `valid_admin_token` and verify a
+<truncated 7856 bytes>
+`order_id` (or with a colliding `order_id`) silently overwrite previously saved orders.
+- **Recommendation:** Generate unique IDs (or require client-provided IDs and reject duplicates in `OrderRepository.save`).
+- **Verification:** Create two orders without specifying `order_id` and assert both are preserved with distinct IDs.
+
+---
+
+### [LOW / ADJACENT] Adjacent Boundary Defects Observed Outside Direct Creation Execution
+
+1. **Silent Exception Swallowing in `OrderRepository.list_orders_by_user` ([repository.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/services/order-service/repository.py#L17-L30)):** Broad `except Exception: return []` (lines 28-30) masks database connection/query failures as empty result sets.
+2. **Database Configuration Mismatch ([config.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/packages/common/config.py#L5-L9) ↔ [.env.example](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/.env.example#L2-L6) & [docker-compose.yml](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-devpilot/docker-compose.yml#L6-L10)):** `config.py` defaults to `DB_PORT=5432`, `DB_USER="postgres"`, `DB_PASSWORD="postgres"`, whereas `docker-compose.yml` maps host port `5433:5432` and `.env.example` specifies `DB_PORT=5433`, `DB_USER=dev_user`, `DB_PASSWORD=dev_password`.
+
+---
+
+## Limitations & Scope Statement
+- **Tooling & Verification:** Only `read_file` was available; no terminal/test runner or directory listing tool was available, so all findings are based on static code inspection and no runtime tests were executed.
+- **Scope:** Inspected `package.json`, `pnpm-workspace.yaml`, `docker-compose.yml`, `.env.example`, `packages/common/auth.py`, `packages/common/config.py`, `services/order-service/{README.md,__init__.py,routes.py,controller.py,service.py,models.py,repository.py}`, and `services/payment-service/{__init__.py,client.py}`. Other workspace directories, if any, were not enumerated due to lack of directory listing tools.

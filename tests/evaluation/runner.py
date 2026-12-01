@@ -18,7 +18,7 @@ from typing import Any
 from uuid import uuid4
 
 from schemas import EvaluationValidationError, validate_dataset, validate_run
-from scoring import score_assessment, summarize_scores
+from scoring import score_assessment, summarize_scores, validate_evidence_reference
 from agents import probe_all_agents, probe_agent, execute_agent_scenario, run_paired_benchmark
 
 

@@ -9,12 +9,12 @@ This document tracks verified, documented, experimental, and unsupported host AI
 DevPilot strictly separates **installer/syntactic compatibility** from **empirical AI behavioral effectiveness**. We classify agent integrations into three distinct tiers:
 
 - **Tier 1: Runtime-Verified (Empirical Proof)**
-  - *Definition:* Full paired empirical benchmarks executed against live LLM runtimes, scored across factual accuracy, root-cause precision, evidence quality, and safety compliance, with complete multi-turn execution transcripts published under `tests/evaluation/results/`.
-  - *Current Status:* **0 agents** (Live benchmark pilot phase active; currently conducting initial runs with Gemini CLI).
+  - *Definition:* Paired empirical benchmarks executed against live LLM runtimes, scored across factual accuracy, root-cause precision, evidence quality, and safety compliance, with reproducible execution transcripts published under `tests/evaluation/results/`.
+  - *Current Status:* **1 pilot agent** — **Google Antigravity** (`CR-001` paired evaluation recorded and scored in [`tests/evaluation/results/comparisons/antigravity-paired-comparison.md`](../tests/evaluation/results/comparisons/antigravity-paired-comparison.md); full 5-dataset battery ongoing).
 
 - **Tier 2: Adapter-Verified (Syntactic & Structural Proof)**
   - *Definition:* Installation logic, directory hierarchies, rule markers, configuration schemas, and adapter syntax verified by automated unit and integration tests (`tests/test_adapters.py`, `tests/test_installer.py`). The files install cleanly, but live model behavioral gains have not yet been empirically recorded.
-  - *Current Status:* **5 agents** (Google Antigravity, Claude Code, Gemini CLI, Cursor IDE, Windsurf IDE).
+  - *Current Status:* **4 remaining adapters** (Claude Code, Gemini CLI, Cursor IDE, Windsurf IDE).
 
 - **Tier 3: Documented / Experimental**
   - *Definition:* Integration instructions provided based on official vendor documentation, but requires manual project setup or operates under tool/context limitations.
@@ -32,7 +32,7 @@ DevPilot strictly separates **installer/syntactic compatibility** from **empiric
 
 | AI Coding Agent              | Compatibility Tier        | Operational Status           | Integration Mechanism                                            | Skill Discovery Behavior                                               | Reference Support                                 | Known Limitations                                                            |
 | :--------------------------- | :------------------------ | :--------------------------- | :--------------------------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------- |
-| **Google Antigravity**       | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Standalone Skill (`SKILL.md`) / Plugin Bundle (`plugin.json`)    | Automatic discovery in `~/.gemini/config/skills/` or `.agents/skills/` | Full progressive disclosure via relative links    | Requires Antigravity v1.0+; live runtime paired benchmark pending.           |
+| **Google Antigravity**       | **Tier 1: Runtime-Verified (CR-001 Pilot)** | CR-001 Pilot Scored (+40 pts Honesty, +25 pts Clarity) | Standalone Skill (`SKILL.md`) / Plugin Bundle (`plugin.json`)    | Automatic discovery in `~/.gemini/config/skills/` or `.agents/skills/` | Full progressive disclosure via relative links    | Requires Antigravity v1.0+; `CR-001` pilot verified, full 5-dataset benchmark pending. |
 | **Claude Code**              | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Agent Skill Directory (`SKILL.md`) & `CLAUDE.md`                 | Indexes `.claude/skills/` or `~/.claude/skills/`                       | Full relative file resolution                     | Relies on Claude Code skill loader; reference files loaded on demand.        |
 | **Gemini CLI**               | **Tier 2: Adapter-Verified** | Pilot Benchmark Target       | Standalone Skill Directory & `GEMINI.md`                         | Discovers skills in `~/.gemini/skills/`                                | Full relative file resolution                     | Live execution subject to user-authorized `--authorize-external-execution`.  |
 | **Cursor IDE**               | **Tier 2: Adapter-Verified** | Documented, Ready for Eval   | Cursor Rules (`.cursor/rules/devpilot.mdc`) & `.cursorrules`     | Automatically applies matching rules to chat context                   | Embedded core workflows + `.devpilot/references/` | Full reference runbooks require local `.devpilot/` copy if outside git repo. |

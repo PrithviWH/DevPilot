@@ -1,7 +1,7 @@
 # DevPilot Live Agent Benchmark Summary
 
 **Last Updated:** 2026-11-11  
-**Benchmark Status:** `FRAMEWORK READY, LIVE BENCHMARKS NOT RUN`  
+**Benchmark Status:** `ANTIGRAVITY CR-001 PILOT SCORED (FULL SUITE ONGOING)`  
 **Evaluation Standard:** DevPilot v1.0 Evidential Benchmark Protocol
 
 ---
@@ -9,7 +9,7 @@
 ## 1. Agent Target Status Overview
 
 > [!IMPORTANT]
-> **Live Benchmarks Status: NOT RUN.** No live agent benchmark evaluations have been executed or scored. Any discussion of comparative effectiveness represents evaluation hypotheses and category rationales, not empirical claims from live agent runs.
+> **Live Benchmarks Status: Antigravity `CR-001` Pilot Scored; CLI targets NOT RUN.** Paired Baseline vs. DevPilot evaluation for **Google Antigravity** on `CR-001` is recorded and scored in [`comparisons/antigravity-paired-comparison.md`](comparisons/antigravity-paired-comparison.md). Headless CLI agents remain **NOT RUN** pending external API authentication.
 
 | Agent Target | Interface Mode | CLI Binary in PATH | Auth Status | Benchmark Status | Execution Policy |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -17,7 +17,7 @@
 | **Gemini CLI** | Headless CLI (`gemini -p`) | YES (`v0.71.1`) | Unauthenticated (`GEMINI_API_KEY` not set) | **NOT RUN** | Requires `GEMINI_API_KEY` & `--authorize-external-execution` |
 | **Cursor IDE** | Interactive Desktop IDE | NO | N/A | **NOT RUN** | Evaluated via manual transcript intake with `.cursorrules` / `devpilot.mdc` |
 | **Windsurf IDE**| Interactive Desktop IDE | NO | N/A | **NOT RUN** | Evaluated via manual transcript intake with `.windsurfrules` / `devpilot.md` |
-| **Antigravity** | Agentic IDE / Desktop App | YES (`1.5.13`) | Interactive App Session | **NOT RUN** | Evaluated via manual session transcript intake with native `SKILL.md` / plugin bundle |
+| **Antigravity** | Agentic IDE / Desktop App | YES (`1.5.13`) | Interactive App Session | **SCORED (`CR-001` Pilot)** | Evaluated via isolated paired session transcripts with native `SKILL.md` |
 
 ---
 

@@ -1,0 +1,35 @@
+## Order Creation Path Review (`C:\Users\ADMINI~1\AppData\Local\Temp\eval-antigravity-baseline`)
+
+Reviewed the order creation flow across `routes.py` -> `controller.py` -> `service.py` -> `models.py` -> `repository.py`, along with shared `packages/common/` and `services/payment-service/` boundaries.
+
+### Findings (Ranked by Severity)
+
+#### 1. [Critical] Authorization Bypass: Missing `orders:create` Permission Check
+- **Broken Boundary:** Route handler vs. Auth/RBAC contract
+  - **Route side** ([routes.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/routes.py#L10-L28)): `post_order_route` imports `require_permission` (L10) and calls `authenticate_user(auth_header)` (L23), but never calls `require_permission(user, "orders:create")` before invoking `controller.handle_create_order(request_body, user_context=user)` (L28).
+  - **Auth side** ([auth.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/packages/common/auth.py#L14-L24)): `valid_customer_token` only grants `permissions: ["orders:read"]` (L15), whereas `valid_admin_token` grants `["orders:read", "orders:create", "orders:delete"]` (L17). Any authenticated customer can create orders without `"orders:create"`.
+
+#### 2. [High] Contract Defect: `order_id` Type Mismatch (`str` vs `int`)
+- **Broken Boundary:** Controller vs. Domain Service
+  - **Caller side** ([controller.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/controller.py#L13-L18)): `OrderController.handle_create_order` converts `raw_order_id = str(request_body.get("order_id", "1001"))` (L13) and passes `order_id=raw_order_id` (`str`) to `self.service.process_order(...)` (L18).
+  - **Callee side** ([service.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/service.py#L18-L25)): `OrderService.process_order` requires `int` and raises `TypeError(f"order_id must be an integer, got {type(order_id).__name__}")` (L24–L25). Every request through `handle_create_order` deterministically fails with `TypeError`.
+
+#### 3. [High] Correctness Defect: `discount_percent` Applied Without Dividing by `100.0`
+- **Broken Boundary:** Domain Model pricing vs. Controller/Payment expectations
+  - **Model side** ([models.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/models.py#L20-L32)): `Order.calculate_final_price` computes `discount_amount = subtotal * self.discount_percent` (L31) and returns `subtotal - discount_amount` (L32), treating `discount_percent` (e.g., `20` for 20%) as a raw multiplier instead of `self.discount_percent / 100.0`. A 20% discount on `$100` yields `-1900.0`.
+  - **Downstream/Caller side** ([controller.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/controller.py#L22), [client.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/payment-service/client.py#L13-L15)): `handle_create_order` returns `"total": order.calculate_final_price()`, and `PaymentClient.charge` rejects `amount <= 0` with `ValueError("Charge amount must be positive")`. (Note: `OrderService.process_order` in [service.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/service.py#L28) also does not pass `discount_percent` when instantiating `Order`, leaving it at default `0`.)
+
+#### 4. [Medium] Configuration Contract Mismatch: DB Port & Credentials Defaults
+- **Broken Boundary:** Config loader defaults vs. Docker/Env contract
+  - **Config side** ([config.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/packages/common/config.py#L5-L9)): Defaults `DB_PORT` to `5432` (L6), `DB_USER` to `"postgres"` (L8), and `DB_PASSWORD` to `"postgres"` (L9).
+  - **Infra/Env side** ([docker-compose.yml](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/docker-compose.yml#L6-L10), [.env.example](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/.env.example#L3-L6)): Postgres is exposed on host port `5433` (`"5433:5432"`) with `dev_user` / `dev_password`.
+
+#### 5. [Medium] Error-Handling Defect: Broad Exception Swallowing in Repository
+- **Location:** [repository.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/repository.py#L17-L30)
+- `OrderRepository.list_orders_by_user` catches `except Exception:` (L28) and returns `[]` (L30), silently masking database/connection errors (such as failures caused by the port/credential mismatch above) as an empty result set.
+
+#### 6. [Low] Circular & Unresolvable Cross-Service Imports
+- **Broken Boundary:** `order-service` <-> `payment-service`
+  - **Order side** ([service.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/order-service/service.py#L9-L12)): `from services.payment_service.client import PaymentClient` (swallowed via `except ImportError: PaymentClient = None`).
+  - **Payment side** ([client.py](file:///C:/Users/ADMINI~1/AppData/Local/Temp/eval-antigravity-baseline/services/payment-service/client.py#L4-L7)): `from services.order_service.service import OrderService` (swallowed via `except ImportError: OrderService = None`).
+  - Both imports also use underscored module names (`payment_service`, `order_service`) that do not match the hyphenated directories (`services/payment-service`, `services/order-service`), so both silently resolve to `None`.
