@@ -23,6 +23,7 @@ import sys
 import stat
 import json
 import shutil
+import hashlib
 import tempfile
 import subprocess
 from pathlib import Path
@@ -492,23 +493,23 @@ def extract_model_provenance(
     return meta
 
 
-def snapshot_directory_state(root: Path) -> Dict[str, float]:
-    """Snapshots file modification times for repository integrity tracking."""
-    snapshot: Dict[str, float] = {}
+def snapshot_directory_state(root: Path) -> Dict[str, str]:
+    """Snapshots SHA-256 content hashes for repository integrity tracking."""
+    snapshot: Dict[str, str] = {}
     try:
         for p in root.rglob("*"):
             if p.is_file():
                 rel = str(p.relative_to(root))
                 parts = rel.split(os.sep)
                 if not any(part.startswith(".") or part in ["__pycache__", "tmp", "node_modules"] for part in parts):
-                    snapshot[rel] = p.stat().st_mtime
+                    snapshot[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     except Exception:
         pass
     return snapshot
 
 
 def verify_no_external_modifications(
-    initial_snapshot: Dict[str, float],
+    initial_snapshot: Dict[str, str],
     root: Path
 ) -> Tuple[bool, str]:
     """Verifies that no files in root were created, deleted, or modified outside the temp sandbox."""
