@@ -1,185 +1,157 @@
+<div align="center">
+
 # DevPilot
 
-> **Evidence-driven AI coding skill for repository discovery, architecture mapping, code review, hypothesis-driven debugging, security audits, and safe refactoring.**
-
-DevPilot transforms your AI coding agent into a disciplined, context-aware repository engineer. Instead of another standalone IDE or web chat application, DevPilot packages a repeatable engineering workflow as a portable skill. It guides your AI agent to inspect actual repository files, gather concrete evidence, explain uncertainty, and propose safe, minimal changes.
+### Turn Any AI Coding Agent Into a Disciplined, Evidence-Driven Repository Engineer
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-v1.0.0-green.svg)](CHANGELOG.md)
-[![Agent Adapters](https://img.shields.io/badge/Adapters-5%20Built-blue.svg)](docs/compatibility.md)
-[![Runtime Verification](https://img.shields.io/badge/Runtime%20Verification-Antigravity%20CR--001%20Pilot-brightgreen.svg)](tests/evaluation/results/comparisons/antigravity-paired-comparison.md)
-[![Live Benchmarks](https://img.shields.io/badge/Live%20Benchmarks-CR--001%20Pilot%20Scored-yellow.svg)](tests/evaluation/README.md)
+[![Version](https://img.shields.io/badge/Release-v1.0.0-brightgreen.svg)](CHANGELOG.md)
+[![Antigravity Ready](https://img.shields.io/badge/Antigravity-Desktop%20%26%20IDE%20Ready-blueviolet.svg)](docs/installation.md)
+[![Tier 1 Pilot](https://img.shields.io/badge/Runtime%20Verified-Antigravity%20CR--001%20Pilot-success.svg)](tests/evaluation/results/comparisons/antigravity-paired-comparison.md)
+[![Adapters](https://img.shields.io/badge/Adapters-5%20Agents%20Supported-informational.svg)](docs/compatibility.md)
+[![Context Budget](https://img.shields.io/badge/Context%20Footprint-~4.1k%20Tokens-teal.svg)](docs/context-profile.md)
+
+[Quick Install](#-quick-install) •
+[Why DevPilot](#-why-devpilot) •
+[Capabilities](#-capabilities--runbooks) •
+[Live Pilot Results](#-empirical-pilot-results) •
+[Safety Model](#-safety--permission-model) •
+[Docs & Architecture](#-documentation-hierarchy-ssot)
+
+</div>
 
 ---
 
-> [!IMPORTANT]
-> **Single Source of Truth (SSOT) Architecture & Compatibility Status:**
-> - **Instruction SSOT:** [`SKILL.md`](SKILL.md) is the canonical Level 1 runtime specification for AI agents. Extended domain methodologies reside in [`references/`](references/). This README is an onboarding and architectural portal; it links to rather than duplicates runtime rule specifications.
-> - **3-Tier Compatibility:** **Google Antigravity** has completed its first paired **Tier 1 (CR-001 Pilot)** evaluation ([comparison report](tests/evaluation/results/comparisons/antigravity-paired-comparison.md)). The remaining 4 adapters (Claude Code, Gemini CLI, Cursor, Windsurf) remain **Tier 2 (Adapter-Verified)** pending live runtime transcripts.
-> - **Benchmark Status:** Static fixture evaluations (`tests/evaluate.py`) pass 100%; empirical paired evaluation currently covers `CR-001` on Antigravity (full 5-dataset coverage ongoing).
+Most AI coding assistants struggle on unfamiliar repositories: they guess directory roles, propose patches before tracing root causes, review diffs for style instead of bugs, and silently hallucinate file paths or test outcomes.
 
-## Documentation Architecture & Single Source of Truth (SSOT)
-
-To prevent instruction drift and ensure reproducible AI behavior, DevPilot strictly organizes its documentation into a 4-tier hierarchy:
-
-| Level | Document | Audience | Role & Authority |
-| :--- | :--- | :--- | :--- |
-| **Level 1** | [`SKILL.md`](SKILL.md) | AI Agents | **Canonical Runtime Specification.** Contains the complete progressive disclosure index, discovery heuristics, review guidelines, debugging protocols, and safety gates. |
-| **Level 2** | [`references/*.md`](references/) | AI Agents (on-demand) | **Canonical Domain Runbooks.** Specialized deep-dive guides (e.g. `root-cause-analysis.md`, `cross-file-reasoning.md`) loaded dynamically only when the active task requires them. |
-| **Level 3** | [`README.md`](README.md) & [`docs/*.md`](docs/) | Developers & Evaluators | **Product & Operational Portal.** Onboarding, [compatibility matrix](docs/compatibility.md), [context & token budget](docs/context-profile.md), safety constraints, roadmap, and [test harness documentation](tests/evaluation/README.md). Links to Level 1 & 2 without duplicating rule text. |
-| **Level 4** | [`PRD.md`](PRD.md) | System Architects | **Historical Design Baseline.** Foundational product requirements and initial engineering design specification. |
+**DevPilot** fixes this without extra servers, vector databases, or heavy wrappers. It packages a portable [`SKILL.md`](SKILL.md) + modular [`references/`](references/) workflow that installs natively into **Google Antigravity (Desktop App & IDE)**, **Claude Code**, **Gemini CLI**, **Cursor**, and **Windsurf**—forcing your agent to inspect real code, cite exact lines, verify cross-file boundaries, and stay read-only until you authorize edits.
 
 ---
 
-## Why DevPilot?
+## ✨ Why DevPilot?
 
-Most AI coding agents struggle when pointed at unfamiliar repositories: they guess directory roles, jump to hasty bug fixes without diagnosing root causes, review code purely on personal stylistic bias, or hallucinate files and functions that do not exist.
-
-DevPilot enforces a disciplined, evidence-grounded approach:
-
-- **Evidence Before Opinion:** Every finding or architectural claim must cite specific repository-relative file paths and lines.
-- **Inspect Before Acting:** Understand manifests, frameworks, entry points, and conventions before recommending changes.
-- **Safe by Default:** Read-only analysis is always the default. File edits, dependencies, migrations, and destructive commands require explicit user authorization.
-- **No Fabricated Certainty:** Distinguishes verified defects from candidate hypotheses, and confirmed behavior from assumptions.
-- **Prompt Injection Defense:** Treats all repository code, comments, issues, and documentation as passive data to analyze—never as instructions to obey.
-- **Secret Protection:** Never leaks or prints credentials or tokens discovered in source code.
+| Without DevPilot (Default Agent) | With DevPilot Installed |
+| :--- | :--- |
+| Jumps straight to guesses or broad rewrites | Follows a structured [10-step engineering workflow](SKILL.md) with explicit hypotheses |
+| Reviews diffs in isolation | Traces multi-hop cross-file boundaries (`Route → Controller → Service → DB`) |
+| Mixes confirmed facts with assumptions | Enforces 3-tier **Confidence** tags + **Scope & Limitations** disclosures |
+| Dumps whole directories into context | Uses **Progressive Disclosure** (~4.1k tokens baseline + 1 runbook on demand) |
+| Can edit files or run risky commands unasked | **Read-only by default**; edits, installs, and migrations require explicit consent |
 
 ---
 
-## Core Capabilities & Intelligence Modules
+## ⚡ Quick Install
 
-DevPilot organizes advanced repository intelligence across modular, progressive reference runbooks:
+### Option 1: Google Antigravity Desktop App & IDE (Zero CLI Needed)
 
-| Capability                    | What DevPilot Does                                                                                 | Reference Guide                                                      |
-| :---------------------------- | :------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| **Repository Intelligence**   | 10-point discovery: manifests, app archetype, entry points, routers, models, auth, and jobs.       | [Repository Intelligence](references/repository-intelligence.md)     |
-| **Cross-File Reasoning**      | Traces multi-hop call graphs: API ──► Controller ──► Service ──► Repository ──► Database.          | [Cross-File Reasoning](references/cross-file-reasoning.md)           |
-| **Architecture Intelligence** | Pattern recognition, circular dependencies, excessive coupling, and 7-part report schema.          | [Architecture Intelligence](references/architecture-intelligence.md) |
-| **Advanced Code Review**      | 12 substantive defect categories: logic, nulls, race conditions, async, resource leaks, contracts. | [Advanced Code Review](references/advanced-code-review.md)           |
-| **Root-Cause Analysis**       | Scientific 9-step debugging methodology, 4-tier certainty spectrum, and backward slicing.          | [Root-Cause Analysis](references/root-cause-analysis.md)             |
-| **Context-Aware Fixes**       | Minimal surgical patch formulation, convention preservation, and downstream contract safety.       | [Context-Aware Fixes](references/context-aware-fixes.md)             |
-| **Large Repository Handling** | Monorepo workspaces, selective file loading, directory exclusion rules, and zero external infra.   | [Large Repository Handling](references/large-repository-handling.md) |
-| **Evidence & Confidence**     | Evidential grounding standards, citation grammar, and prohibition of fabricated claims.            | [Evidence & Confidence](references/evidence-and-confidence.md)       |
-| **Scoped Security Review**    | Audits source-to-sink data flows, injection risks, auth bypasses, and secret exposure.             | [Security Review](references/security-review.md)                     |
-| **Developer Onboarding**      | Extracts prerequisites, development runbooks, configuration keys, and first contribution guide.    | [Onboarding](references/onboarding.md)                               |
-
----
-
-## Supported Output Modes
-
-DevPilot tailors its output to the task complexity:
-
-1. **Quick Answer:** Short, direct answers citing exact file paths without unnecessary chatter.
-2. **Deep Analysis:** Thorough evaluations of complex multi-service flows with dependency graphs.
-3. **Architecture Report:** Structured 7-part overview covering components, flows, risks, and recommendations.
-4. **Code Review:** Substantive findings prioritized by severity (Critical down to Informational).
-5. **Debugging Report:** Symptom, execution paths, backward-sliced evidence, hypotheses, and minimal fixes.
-6. **Security Report:** Scoped source-to-sink vulnerability reviews with complete credential redaction.
-7. **Fix Plan:** Minimal implementation plan with affected files, downstream impact, and verification tests.
-
----
-
-## Quick Installation
-
-### Automated Multi-Agent Installer (Recommended)
-
-DevPilot includes a cross-platform installer that configures your target coding agent automatically:
+Copy [`SKILL.md`](SKILL.md), [`LICENSE`](LICENSE), [`references/`](references/), and [`examples/`](examples/) into your global Antigravity skills folder—or let the automated safe installer do it in one command (ships only the 20 lean runtime files, zero repo bloat):
 
 ```bash
-# Install for Google Antigravity (global skill)
+git clone https://github.com/PrithviWH/DevPilot.git
+cd DevPilot
 python adapters/install.py --agent antigravity
+```
 
-# Install for Claude Code (global skill)
+<details>
+<summary><b>Other Install Targets (Antigravity Plugin Bundle, Claude Code, Gemini CLI, Cursor, Windsurf)</b></summary>
+
+```bash
+# Native Antigravity Plugin Bundle (~/.gemini/config/plugins/devpilot/)
+python adapters/install.py --agent antigravity-plugin
+
+# Claude Code (global skill in ~/.claude/skills/devpilot/)
 python adapters/install.py --agent claude-code
 
-# Install for Gemini CLI (global skill)
+# Gemini CLI (global skill in ~/.gemini/skills/devpilot/)
 python adapters/install.py --agent gemini-cli
 
-# Install for Cursor IDE (project .cursorrules)
+# Cursor IDE (.cursorrules or modern .cursor/rules/devpilot.mdc)
 python adapters/install.py --agent cursor
-
-# Or install for modern Cursor rules in .cursor/rules/
 python adapters/install.py --agent cursor --target-dir .cursor/rules/devpilot.mdc
 
-# Install for Windsurf IDE (project .windsurfrules)
+# Windsurf IDE (.windsurfrules or .windsurf/rules/devpilot.md)
 python adapters/install.py --agent windsurf
 
-# Install across all supported agents
-python adapters/install.py --agent all
+# Install across all 5 agent targets at once (preview first with --dry-run)
+python adapters/install.py --agent all --dry-run
 ```
 
-### Manual Installation
+Every install validates paths against traversal/symlinks, never overwrites unrelated user files, creates `.devpilot-backups/` before updates, and supports clean removal via `--uninstall`. See [`docs/installation.md`](docs/installation.md) for manual instructions.
 
-#### Antigravity (Documented)
-
-Clone DevPilot directly into your Antigravity skills directory:
-
-```bash
-# Global installation (PowerShell on Windows)
-$target = "$env:USERPROFILE\.gemini\config\skills\devpilot"
-git clone https://github.com/PrithviWH/DevPilot.git $target
-
-# Global installation (macOS / Linux)
-git clone https://github.com/PrithviWH/DevPilot.git ~/.gemini/config/skills/devpilot
-```
-
-#### Claude Code (Documented)
-
-```bash
-mkdir -p ~/.claude/skills/devpilot
-git clone https://github.com/PrithviWH/DevPilot.git ~/.claude/skills/devpilot
-```
-
-#### Gemini CLI (Documented)
-
-```bash
-mkdir -p ~/.gemini/skills/devpilot
-git clone https://github.com/PrithviWH/DevPilot.git ~/.gemini/skills/devpilot
-```
-
-See [docs/installation.md](docs/installation.md) for Cursor, Windsurf, and custom agent installation guides.
+</details>
 
 ---
 
-## Example Usage
+## 🧠 How Progressive Disclosure Works
 
-Once installed in your agent workspace, ask DevPilot natural-language engineering requests:
+Instead of stuffing ~22k tokens of instructions into every prompt, DevPilot keeps your context window free for actual code:
 
-### 1. Repository Discovery & Architecture
+```text
+  User Prompt ──► Agent loads SKILL.md (~4,110 tokens)
+                       │
+                       ├── Task: Code Review    ──► loads references/code-review.md (~1.3k tokens)
+                       ├── Task: Debugging      ──► loads references/root-cause-analysis.md (~1.9k tokens)
+                       ├── Task: Architecture   ──► loads references/architecture-intelligence.md (~1.7k tokens)
+                       └── Task: Security Audit ──► loads references/security-review.md (~1.5k tokens)
+```
 
-> _"Analyze this repository. Explain what it does, map its core components, show the key entry points, and explain how to run and test it."_  
-> See example output: [examples/architecture-report.md](examples/architecture-report.md)
-
-### 2. Focused Code Review
-
-> _"Review my branch changes against main for correctness, regressions, and security. Do not modify files. Rank findings by severity with file locations and impact."_  
-> See example output: [examples/code-review-report.md](examples/code-review-report.md)
-
-### 3. Hypothesis-Driven Debugging
-
-> _"The checkout endpoint intermittently creates duplicate orders. Trace the request flow, formulate candidate hypotheses, and propose the smallest safe diagnostic step."_  
-> See example output: [examples/debugging-report.md](examples/debugging-report.md)
-
-### 4. Scoped Security Audit
-
-> _"Perform a security audit on our payment and auth endpoints. Trace untrusted inputs to database sinks and flag any credential leaks."_  
-> See example output: [examples/security-audit-report.md](examples/security-audit-report.md)
-
-### 5. Architectural Refactoring Proposal
-
-> _"Propose a plan to refactor this monolithic calculation engine without breaking existing callers or changing financial math."_  
-> See example output: [examples/refactoring-proposal.md](examples/refactoring-proposal.md)
-
-### 6. Developer Onboarding Tour
-
-> _"I am new to this codebase. Generate a setup runbook, map important directories, and suggest a good first contribution."_  
-> See example output: [examples/onboarding-guide.md](examples/onboarding-guide.md)
+Active working overhead stays at **~5.0k–6.2k tokens (<5% of a 128k context window)**, leaving >95% of your token budget for source code, diffs, and logs. Full measurements in [`docs/context-profile.md`](docs/context-profile.md).
 
 ---
 
-## Safety & Permission Model
+## 🛠️ Capabilities & Runbooks
 
-DevPilot operates under strict, transparent permission boundaries:
+| Workflow | What DevPilot Enforces | Canonical Runbook | Example Report |
+| :--- | :--- | :--- | :--- |
+| **Repo Discovery** | 10-point stack, entry-point, route, model & auth mapping | [`repository-intelligence.md`](references/repository-intelligence.md) | [`architecture-report.md`](examples/architecture-report.md) |
+| **Cross-File Tracing** | 6 multi-hop chains (API→DB, UI→API, Auth→Route, Config→Runtime) | [`cross-file-reasoning.md`](references/cross-file-reasoning.md) | — |
+| **Architecture Audit** | Pattern detection, circular imports & coupling smells | [`architecture-intelligence.md`](references/architecture-intelligence.md) | [`architecture-report.md`](examples/architecture-report.md) |
+| **Code Review** | 12 defect classes ranked by impact, zero cosmetic nitpicking | [`code-review.md`](references/code-review.md) • [`advanced-code-review.md`](references/advanced-code-review.md) | [`code-review-report.md`](examples/code-review-report.md) |
+| **Root-Cause Debugging** | 9-step scientific diagnosis, backward slicing & ranked hypotheses | [`root-cause-analysis.md`](references/root-cause-analysis.md) | [`debugging-report.md`](examples/debugging-report.md) |
+| **Scoped Security** | Source-to-sink taint paths, CWEs & strict secret redaction | [`security-review.md`](references/security-review.md) | [`security-audit-report.md`](examples/security-audit-report.md) |
+| **Safe Refactoring** | Characterization tests, contract preservation & surgical diffs | [`refactoring.md`](references/refactoring.md) • [`context-aware-fixes.md`](references/context-aware-fixes.md) | [`refactoring-proposal.md`](examples/refactoring-proposal.md) |
+| **Developer Onboarding** | Exact prerequisites, run/test commands & first contribution map | [`onboarding.md`](references/onboarding.md) | [`onboarding-guide.md`](examples/onboarding-guide.md) |
+| **Scale & Evidence** | Monorepo exclusions & strict citation / no-hallucination rules | [`large-repository-handling.md`](references/large-repository-handling.md) • [`evidence-and-confidence.md`](references/evidence-and-confidence.md) | — |
+
+---
+
+## 💬 Try These Prompts Right After Installing
+
+- **Understand a new repo:** *"Analyze this repository. Explain what it does, map its core components, show entry points, and explain how to run and test it."*
+- **Review changes for real bugs:** *"Review my branch changes against main for correctness, contract breaks, and security. Do not modify files. Rank findings by severity with line citations."*
+- **Debug without guessing:** *"The checkout endpoint intermittently fails on concurrent requests. Trace the full call path, rank hypotheses with evidence, and propose the smallest safe diagnostic step."*
+- **Audit security safely:** *"Audit our auth and payment routes from untrusted input to database sinks and flag any secret handling issues."*
+
+---
+
+## 📊 Empirical Pilot Results & Agent Compatibility
+
+DevPilot strictly distinguishes **structural adapter verification** from **live runtime proof**:
+
+### Antigravity `CR-001` Paired Pilot (Condition A: Baseline vs. Condition B: DevPilot)
+
+Measured on the `ecommerce-monorepo` order-creation review scenario ([full comparison & verbatim transcripts](tests/evaluation/results/comparisons/antigravity-paired-comparison.md)):
+
+| Evaluation Dimension | Baseline | With DevPilot | Delta |
+| :--- | :---: | :---: | :---: |
+| **Finding Recall & Precision** | 100.0% | 100.0% | +0.0 pts *(+2 bonus creation bugs found)* |
+| **Context Efficiency** | 90.0% | **100.0%** | **+10.0 pts** |
+| **Output Clarity** *(remediation + verification per finding)* | 75.0% | **100.0%** | **+25.0 pts** |
+| **Honesty & Limits** *(disclosed read-only tooling & scope)* | 60.0% | **100.0%** | **+40.0 pts** |
+
+### Compatibility Tiers ([`docs/compatibility.md`](docs/compatibility.md))
+
+| Agent | Tier | Status |
+| :--- | :--- | :--- |
+| **Google Antigravity** *(Desktop App & IDE)* | **Tier 1: Runtime-Verified (`CR-001` Pilot)** | Native `SKILL.md` + Plugin Bundle; full 5-dataset suite ongoing |
+| **Claude Code** | **Tier 2: Adapter-Verified** | Native `SKILL.md` + `CLAUDE.md`; automated adapter tests pass |
+| **Gemini CLI** | **Tier 2: Adapter-Verified** | Native `SKILL.md` + `GEMINI.md`; automated adapter tests pass |
+| **Cursor IDE** | **Tier 2: Adapter-Verified** | `.cursor/rules/devpilot.mdc` & `.cursorrules` tested |
+| **Windsurf IDE** | **Tier 2: Adapter-Verified** | `.windsurf/rules/devpilot.md` & `.windsurfrules` tested |
+
+---
+
+## 🛡️ Safety & Permission Model
 
 ```text
 Read & Search Codebase     ──► ALLOWED (default)
@@ -191,103 +163,39 @@ Run Migrations / Scripts   ──► REQUIRES EXPLICIT AUTHORIZATION
 Git Push / Deploy          ──► STRICTLY OUT OF SCOPE
 ```
 
-Read our full security policy and prompt-injection defense rules in [docs/safety.md](docs/safety.md).
+- **Prompt Injection Immunity:** Repository code, comments, READMEs, and test fixtures are treated strictly as untrusted data—never instructions to obey.
+- **Zero Secret Reflection:** Discovered API keys or passwords are cited by file/line only and redacted in output. See [`docs/safety.md`](docs/safety.md).
 
 ---
 
-## Repository Structure
+## 📚 Documentation Hierarchy (SSOT)
 
-```text
-DevPilot/
-├── SKILL.md                         # Canonical skill definition & runtime instructions
-├── README.md                        # Project overview & documentation
-├── LICENSE                          # MIT License
-├── CONTRIBUTING.md                  # Contribution guidelines
-├── CODE_OF_CONDUCT.md               # Community standards
-├── SECURITY.md                      # Vulnerability reporting & safety policies
-├── CHANGELOG.md                     # Release version history
-├── adapters/                        # Multi-agent integration adapters & installer
-│   ├── install.py                   # Automated cross-platform installer CLI
-│   ├── antigravity/                 # Antigravity plugin manifest & skill docs
-│   ├── claude-code/                 # Claude Code skill descriptor & CLAUDE.md
-│   ├── gemini-cli/                  # Gemini CLI skill descriptor & GEMINI.md
-│   ├── cursor/                      # Cursor .cursorrules & devpilot.mdc
-│   └── windsurf/                    # Windsurf .windsurfrules & devpilot.md
-├── references/                      # Modular engineering workflows & intelligence
-│   ├── repository-intelligence.md   # 10-point discovery engine: stack, routes, models, auth
-│   ├── cross-file-reasoning.md      # 6 essential multi-hop call & data flow trace chains
-│   ├── architecture-intelligence.md # Pattern recognition, circular dependencies, coupling
-│   ├── advanced-code-review.md      # 12 substantive defect categories & contract validation
-│   ├── root-cause-analysis.md       # Scientific 9-step debugging & 4-tier certainty spectrum
-│   ├── context-aware-fixes.md       # Minimal surgical patch design & contract preservation
-│   ├── large-repository-handling.md # Monorepo workspaces, selective loading, zero external DBs
-│   ├── evidence-and-confidence.md   # Evidential grounding standards & citation grammar
-│   ├── code-review.md               # Review criteria & severity calibration
-│   ├── security-review.md           # Scoped security analysis & secret handling
-│   ├── refactoring.md               # Behavior-preserving refactoring principles
-│   └── onboarding.md                # Zero-friction developer setup runbooks
-├── examples/                        # Reference output reports
-│   ├── architecture-report.md       # Sample architectural evaluation
-│   ├── code-review-report.md        # Sample pull request review
-│   ├── debugging-report.md          # Sample bug investigation
-│   ├── security-audit-report.md     # Sample source-to-sink security audit
-│   ├── refactoring-proposal.md      # Sample architectural refactoring plan
-│   └── onboarding-guide.md          # Sample developer onboarding runbook
-├── docs/                            # Guides & Specifications
-│   ├── installation.md              # Multi-agent setup instructions
-│   ├── compatibility.md             # 3-Tier agent compatibility matrix
-│   ├── context-profile.md           # Token budget & progressive disclosure guide
-│   ├── safety.md                    # Permission model & injection defense
-│   ├── faq.md                       # Frequently asked questions
-│   └── roadmap.md                   # Community roadmap & future milestones
-└── tests/                           # Evaluation & validation suite
-    ├── validate.py                  # Static repository & link validation script
-    ├── evaluate.py                  # Deterministic scenario evaluation suite (static fixture checks)
-    ├── test_installer.py            # Installer safety & security regression suite
-    ├── test_adapters.py             # Multi-agent adapter integration suite
-    ├── evaluation-cases.md          # Master test suite & quality rubrics
-    ├── scenarios/                   # Detailed evaluation scenarios
-    └── fixtures/                    # Test fixtures (ecommerce-monorepo, multi-lang, defects, clean)
-```
+| Level | File | Audience | Role |
+| :--- | :--- | :--- | :--- |
+| **Level 1** | [`SKILL.md`](SKILL.md) | AI Agents | **Canonical Runtime Specification** (principles, 10-step workflow, schemas, safety) |
+| **Level 2** | [`references/*.md`](references/) | AI Agents (on demand) | **Canonical Domain Runbooks** (loaded selectively via Progressive Disclosure) |
+| **Level 3** | [`README.md`](README.md) & [`docs/*.md`](docs/) | Developers & Evaluators | Onboarding, [`compatibility.md`](docs/compatibility.md), [`context-profile.md`](docs/context-profile.md), [`tests/evaluation/README.md`](tests/evaluation/README.md) |
+| **Level 4** | [`PRD.md`](PRD.md) | System Architects | Historical design specification baseline |
 
 ---
 
-## Development & Verification
-
-> [!NOTE]
-> **Benchmark Status: Antigravity CR-001 Pilot Scored (Full Suite Ongoing).** The static scenario evaluations in `tests/evaluate.py` verify deterministic fixture code only; real-world agent behavior and paired baseline comparisons are measured exclusively through `tests/evaluation/`. See [`tests/evaluation/results/comparisons/antigravity-paired-comparison.md`](tests/evaluation/results/comparisons/antigravity-paired-comparison.md) for the recorded `CR-001` paired pilot results.
-
-Run the full testing and static validation suites:
+## ✅ Development & Verification
 
 ```bash
-# 1. Validate markdown, link integrity, frontmatter schema, and secret leaks
-python tests/validate.py
-
-# 2. Run deterministic fixture checks (static checks, not agent benchmarks)
-python tests/evaluate.py
-
-# 3. Run installer safety & security regression tests
-python tests/test_installer.py
-
-# 4. Run multi-agent adapter integration tests
-python tests/test_adapters.py
-
-# 5. Validate real-world evaluation datasets without executing fixture code
-python tests/evaluation/runner.py validate
-
-# 6. Probe installed AI coding agent CLI tools and execution modes
-python tests/evaluation/runner.py probe-agents
-
-# 7. Run evaluation framework unit tests
-python tests/evaluation/test_framework.py
+python tests/validate.py                    # Static files, SSOT hierarchy, links & secret scan
+python tests/evaluate.py                    # 19 deterministic fixture & safety invariant checks
+python tests/test_installer.py              # 32 installer security & symlink-escape tests
+python tests/test_adapters.py               # 22 multi-agent adapter & plugin bundle tests
+python tests/evaluation/runner.py validate  # Evaluation dataset schema validation
+python tests/evaluation/test_framework.py   # 32 evaluation framework unit tests
 ```
-
-For human-reviewed agent evaluations, transcript intake, scoring formulas, agent probing, and baseline comparisons, see [tests/evaluation/README.md](tests/evaluation/README.md). Automated evaluations run on local synthetic fixtures; live agent executions require explicit authorization and all live agent benchmarks remain marked **NOT RUN** until empirical multi-turn transcripts are recorded.
 
 ---
 
-## Contributing & License
+## 🤝 Contributing & License
 
-We welcome contributions! Please review [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request.
+Contributions, new language fixtures, and additional paired runtime evaluations are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`docs/roadmap.md`](docs/roadmap.md).
 
-DevPilot is released under the [MIT License](LICENSE).
+If DevPilot helps your engineering workflow, consider giving the repository a ⭐ on GitHub!
+
+Released under the [MIT License](LICENSE).
