@@ -30,6 +30,17 @@ Most AI coding assistants struggle on unfamiliar repositories: they guess direct
 
 ## ✨ Why DevPilot?
 
+AI coding agents can write code quickly, but they can also make assumptions, miss dependencies, and fix symptoms instead of root causes.
+
+DevPilot brings a disciplined engineering workflow to your coding agent:
+
+- **Understand before changing** — map the repository and trace dependencies.
+- **Investigate before fixing** — identify root causes using evidence.
+- **Review before merging** — inspect correctness, security, and regressions.
+- **Verify before claiming** — distinguish tested results from assumptions.
+
+DevPilot doesn't replace your coding agent. It makes your existing agent work more like a disciplined engineer.
+
 | Without DevPilot (Default Agent) | With DevPilot Installed |
 | :--- | :--- |
 | Jumps straight to guesses or broad rewrites | Follows a structured [10-step engineering workflow](SKILL.md) with explicit hypotheses |
